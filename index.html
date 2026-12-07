@@ -1101,16 +1101,13 @@ async function autoRegister(){
   const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const bStr=fmt(bd),sStr=fmt(sd);
   buyDate.value=bStr;sellDate.value=sStr;
-  try{await autoFetchBuy();}catch(e){}
-  try{await fetchSellPrice(c,sStr);}catch(e){}
-  setTimeout(()=>{
-    const r=saveCurrentRecord();
-    setStatus(`✅ 自动登记完成！买入 ${bStr}，卖出 ${sStr}`,'success');
-    copyRecord(r);
-    showAlert();
-    // 如果历史弹窗打开，刷新列表
-    if ($('historyModal').classList.contains('active')) renderHistory();
-  },500);
+  // 点击时不查询净值（避免等待超时拖慢复制；输入代码时后台已自动补拉买入净值），直接保存并复制
+  const r=saveCurrentRecord();
+  setStatus(`✅ 自动登记完成！买入 ${bStr}，卖出 ${sStr}`,'success');
+  copyRecord(r);
+  showAlert();
+  // 如果历史弹窗打开，刷新列表
+  if ($('historyModal').classList.contains('active')) renderHistory();
 }
 
 // ========== 本地存储 ==========
