@@ -241,9 +241,16 @@ body::after{
 .rec-detail.open{display:block}
 .rd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}
 .rd-grid b{color:#1a2634;font-weight:600}
-.rec-actions{display:flex;gap:8px;margin-top:8px}
-.rec-actions button{padding:4px 12px;border-radius:8px;border:1px solid #d9e1ec;background:var(--bg);font-size:12px;cursor:pointer;font-family:var(--font);color:#3a4a63}
-.rec-actions button:hover{background:#e7edf7}
+.rec-actions{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid #e6ecf4}
+.modal-body .rec-actions > button{height:30px;min-width:0;padding:0 4px;border-radius:8px;border:1px solid #d9e1ec;background:var(--bg);font-size:11px;line-height:1;cursor:pointer;font-family:var(--font);color:#3a4a63;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:background var(--dur),transform var(--dur)}
+.modal-body .rec-actions > button:active{background:#e7edf7;transform:scale(.97)}
+.modal-body .rec-actions > button:focus{outline:none}
+.modal-body .rec-actions > button:focus-visible{outline:2px solid #1d9e75;outline-offset:1px}
+@media (hover:hover){.modal-body .rec-actions > button:hover{background:#e7edf7}}
+.modal-body .rec-actions > .del-btn{color:var(--r)}
+.rec-actions .ico{font-size:10px;line-height:1;margin-right:3px;flex:none}
+@media (max-width:349px){.modal-body .rec-actions > button{font-size:10px;padding:0 2px}.rec-actions .ico{font-size:9px;margin-right:2px}}
+@media (max-width:330px){.rec-actions .ico{display:none}}
 /* 手机端：压缩非关键列宽，把宽度让给基金名称 */
 @media (max-width:440px){
   .rec-card{padding:7px 8px}
@@ -1158,11 +1165,11 @@ html+=`<div class="rec-card" data-idx="${realIdx}">
 <div>收益率<br><b>${r.returnRate||'—'}%</b></div>
 </div>
 <div class="rec-actions">
-<button class="update-btn" data-index="${realIdx}" title="更新">🔄 更新</button>
-<button class="continue-btn" data-index="${realIdx}" title="续">⏩ 续</button>
-<button class="edit-btn" data-index="${realIdx}" title="编辑">✏️ 编辑</button>
-<button class="copy-btn" data-index="${realIdx}" title="复制">📋 复制</button>
-<button class="del-btn" data-index="${realIdx}" title="删除">🗑️ 删除</button>
+<button class="update-btn" data-index="${realIdx}" title="更新"><span class="ico">🔄</span>更新</button>
+<button class="continue-btn" data-index="${realIdx}" title="续"><span class="ico">⏩</span>续</button>
+<button class="edit-btn" data-index="${realIdx}" title="编辑"><span class="ico">✏️</span>编辑</button>
+<button class="copy-btn" data-index="${realIdx}" title="复制"><span class="ico">📋</span>复制</button>
+<button class="del-btn" data-index="${realIdx}" title="删除"><span class="ico">🗑️</span>删除</button>
 </div>
 </div>
 </div>`;});
