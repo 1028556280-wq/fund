@@ -228,7 +228,7 @@ body::after{
 .rec-card{border:1px solid var(--bdr);border-radius:10px;padding:8px 10px;cursor:pointer;transition:border-color var(--dur)}
 .rec-card:hover{border-color:#b9c6db}
 .rec-card.open{border-color:var(--p)}
-.rec-row{display:grid;grid-template-columns:24px minmax(0,1fr) 48px 40px 58px;gap:6px;align-items:center}
+.rec-row{display:grid;grid-template-columns:24px minmax(0,1fr) 46px 36px 54px;gap:5px;align-items:center}
 .rec-badge{font-size:11px;line-height:18px;text-align:center;border-radius:9px;font-weight:700;user-select:none}
 .rec-badge.b{background:#e6f1fb;color:#185fa5}
 .rec-badge.s{background:#fdeee2;color:#c05f17}
@@ -244,6 +244,17 @@ body::after{
 .rec-actions{display:flex;gap:8px;margin-top:8px}
 .rec-actions button{padding:4px 12px;border-radius:8px;border:1px solid #d9e1ec;background:var(--bg);font-size:12px;cursor:pointer;font-family:var(--font);color:#3a4a63}
 .rec-actions button:hover{background:#e7edf7}
+/* 手机端：压缩非关键列宽，把宽度让给基金名称 */
+@media (max-width:440px){
+  .rec-card{padding:7px 8px}
+  .rec-row{grid-template-columns:20px minmax(0,1fr) 42px 30px 46px;gap:4px}
+  .rec-name{font-size:11px}
+  .rec-date,.rec-amt{font-size:10px}
+  .rec-fin{font-size:11px}
+  .rec-badge{font-size:10px;line-height:16px}
+  .modal-footer{gap:6px}
+  .btn-clear,.btn-export,.btn-stats{font-size:11px;padding:9px 2px;white-space:nowrap}
+}
 .modal-body{overflow-y:auto;flex:1;position:relative}
 .modal-body table{width:100%;border-collapse:collapse;font-size:11px;border-collapse:separate;border-spacing:0}
 .modal-body th{background:#eef3fb;padding:7px 5px;text-align:left;font-weight:700;color:#3a4a63;position:sticky;top:0;z-index:2;white-space:nowrap;border-bottom:1px solid var(--bdr)}
@@ -1116,7 +1127,7 @@ let html=`<div class="rec-total">共 ${filtered.length} 条 ｜ 净收益 <span 
 filtered.forEach(r=>{const realIdx=historyRecords.indexOf(r);
 const amt=parseFloat(r.amount)||0;const fin=parseFloat(r.finalResult);const net=parseFloat(r.netProfit);
 const name=(r.fundName||r.fundCode||'未知').trim();
-const shortName=name.length>14?name.slice(0,14)+'…':name;
+const shortName=name;
 const bd=sellDateLabel(r.sellDate);
 const isSell=r.tradeType==='卖包';
 const finTxt=isNaN(fin)?'—':fmtSigned(fin);
