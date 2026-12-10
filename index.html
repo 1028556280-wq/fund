@@ -34,11 +34,12 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 /* 背景：冷调雾蓝 + 双层径向渐变氛围，零外部资源 */
+/* 渐变放到 html：canvas 背景天然铺满视口，body 不再用 vh 撑高，页面高度=内容高度，滚到底即止 */
+html{background:linear-gradient(160deg,#eaf0fa,#e3eaf6 45%,#eef0fb 72%,#f3effb)}
 body{
   font-family:var(--font);
   color:var(--txt);
   background:linear-gradient(160deg,#eaf0fa,#e3eaf6 45%,#eef0fb 72%,#f3effb);
-  min-height:100vh;
   display:flex;justify-content:center;align-items:flex-start;
   padding:18px;
   position:relative;
@@ -316,8 +317,7 @@ body::after{
 :focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
 /* ===== 移动端适配（保留已调好的双列/对齐/均分规则并升级视觉） ===== */
 @media(max-width:600px){
-  html,body{height:100%}
-  body{padding:6px;align-items:stretch}
+  body{padding:6px}
   .container{max-width:100%;border-radius:var(--r2);padding:12px 10px 14px;box-shadow:var(--s2)}
   .m-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px;margin-bottom:4px}
   .m-row .input-group,.m-row .net-group{margin-bottom:0}
