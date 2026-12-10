@@ -162,7 +162,12 @@ body::after{
 .final-row .value.negative{color:#0c7a37;border-color:var(--gr);background:#e3f6ea}
 .final-row .value.zero{color:#aab6c6;border-color:#dde5ef;background:#f5f7fa}
 .result-area .result-item:last-child{margin-bottom:0}
-.save-section{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.save-section{display:grid;grid-template-columns:1fr 1fr auto auto;align-items:center;gap:6px;margin-top:10px}
+.save-section .btn-save,.save-section .btn-view{flex:none;width:auto;min-width:0}
+.save-section .history-count{padding:5px 10px;margin:0}
+.backup-toggle{align-self:stretch;width:28px;flex:none;border:1px solid #d9e1ec;border-radius:var(--r2);background:var(--bg);color:#5a6e8a;font-size:15px;line-height:1;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;padding:0;transition:background var(--dur),color var(--dur)}
+.backup-toggle.open{background:#e7edf7;color:#2f6fed}
+.backup-row.collapsed,.hint.collapsed{display:none}
 .btn-save,.btn-view{flex:1;padding:11px 4px;border:none;border-radius:var(--r2);font-size:12px;font-weight:800;cursor:pointer;transition:transform var(--dur) var(--ease),box-shadow var(--dur);letter-spacing:.3px;min-width:72px;font-family:var(--font)}
 .btn-save{background:linear-gradient(135deg,var(--gr),#0f8a3c);color:#fff;box-shadow:0 6px 16px rgba(22,163,74,.3)}
 .btn-view{background:linear-gradient(135deg,var(--p),#1f57c4);color:#fff;box-shadow:0 6px 16px rgba(47,111,237,.3)}
@@ -171,7 +176,7 @@ body::after{
 .history-count{font-size:12px;color:#5a6e8a;background:#eef2f7;padding:5px 14px;border-radius:20px;white-space:nowrap;font-weight:600}
 .hint{font-size:10px;color:#a9b6c8;text-align:center;margin-top:8px;letter-spacing:.5px;line-height:1.5}
 .empty-value{color:#a9b6c8!important;background:#eef2f7!important}
-.backup-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.backup-row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .backup-row button{flex:1;padding:9px 4px;border:none;border-radius:var(--r2);font-size:11px;font-weight:700;cursor:pointer;transition:transform var(--dur);font-family:var(--font)}
 .backup-row .btn-export-cloud{background:linear-gradient(135deg,#7c8aa5,#5d6b85);color:#fff}
 .backup-row button:active{transform:scale(.97)}
@@ -433,14 +438,14 @@ body::after{
     <div class="result-item"><span class="label">📈 收益率</span><span class="value" id="returnRate">—</span></div>
     <div class="final-row"><span class="label">💰 结算<small>收包时负数为转出</small></span><span class="value" id="finalResult">—</span></div>
   </div>
-  <div class="save-section"><button class="btn-save" id="saveBtn">💾 保存记录</button><button class="btn-view" id="viewBtn">📋 查看记录</button><span class="history-count" id="countLabel">📂 0 条</span></div>
-  <div class="backup-row" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+  <div class="save-section"><button class="btn-save" id="saveBtn">💾 保存记录</button><button class="btn-view" id="viewBtn">📋 查看记录</button><span class="history-count" id="countLabel">📂 0 条</span><button class="backup-toggle" id="backupToggle" type="button" title="备份与同步">⋯</button></div>
+  <div class="backup-row collapsed">
     <button class="btn-save" id="exportBackup" style="flex:1;background:linear-gradient(135deg,var(--g),#e6a020);box-shadow:0 4px 12px rgba(246,184,61,.25);">📤 导出备份</button>
     <button class="btn-view" id="importBackup" style="flex:1;background:linear-gradient(135deg,#8a9bb5,#6a7b95);box-shadow:0 4px 12px rgba(138,155,181,.25);">📥 导入备份</button>
     <button class="btn-fetch latest" id="syncLinkBtn" style="flex:1;background:linear-gradient(135deg,#9b59b6,#8e44ad);box-shadow:0 4px 12px rgba(155,89,182,.25);">🔗 生成同步链接</button>
     <input type="file" id="fileInput" accept=".json" style="display:none">
   </div>
-  <div class="hint">所有输入自动计算 · 数据保存在本地</div>
+  <div class="hint collapsed" id="localHint">所有输入自动计算 · 数据保存在本地</div>
 </div>
 
 <!-- 净值提醒设置弹窗 -->
@@ -970,6 +975,22 @@ const $=id=>document.getElementById(id);
 const amount=$('amount'),bonus=$('bonus'),code=$('code'),nameDisplay=$('nameDisplay'),target=$('target');
 const buyDate=$('buyDate'),sellDate=$('sellDate'),buyPrice=$('buyPrice'),sellPrice=$('sellPrice'),divPrice=$('divPrice');
 const netProfit=$('netProfit'),returnRate=$('returnRate'),finalResult=$('finalResult'),statusMsg=$('statusMsg'),alertBar=$('alertBar'),countLabel=$('countLabel');
+
+// ========== 备份区折叠（默认收起） ==========
+(function initBackupFold(){
+  const btn=$('backupToggle'),row=document.querySelector('.backup-row'),hint=$('localHint');
+  if(!btn||!row)return;
+  function setFolded(f){
+    row.classList.toggle('collapsed',f);
+    if(hint)hint.classList.toggle('collapsed',f);
+    btn.classList.toggle('open',!f);
+    btn.textContent=f?'⋯':'×';
+    btn.title=f?'备份与同步':'收起备份';
+    btn.setAttribute('aria-expanded',String(!f));
+  }
+  setFolded(true);
+  btn.addEventListener('click',()=>setFolded(row.classList.contains('collapsed')?false:true));
+})();
 
 // ========== 历史记录管理 ==========
 function loadHistory(){try{const s=localStorage.getItem(SK.history);historyRecords=s?JSON.parse(s):[];if(!Array.isArray(historyRecords))historyRecords=[];}catch(e){historyRecords=[];}updateCount();}
