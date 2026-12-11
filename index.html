@@ -388,6 +388,34 @@ body::after{
   .container>*:nth-child(n+11){animation-delay:.65s}
 }
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ===== 结果区 F 布局：结算主副双栏（手机端，覆盖上面各断点） ===== */
+@media(max-width:600px){
+  .result-area{display:grid;grid-template-columns:1.34fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:7px 6px;margin-top:5px;border-radius:12px}
+  /* 主块：结算，占左半、跨两行 */
+  .result-area .final-row{grid-column:1;grid-row:1/span 2;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin-top:0;padding:4px 6px;border-top:none;background:#fff4e0;border-radius:10px;box-shadow:0 3px 10px rgba(246,166,35,.20)}
+  .result-area .final-row .label{font-size:9px;color:#8a5f14;font-weight:700;letter-spacing:.5px;text-align:center;line-height:1.3}
+  .result-area .final-row .label small{display:none}
+  .result-area .final-row .value{font-size:19px;line-height:25px;min-width:0;width:auto;padding:0;border:none;border-radius:0;background:transparent;box-shadow:none;color:#a85e00;font-weight:900;letter-spacing:-.2px;text-align:center}
+  .result-area .final-row .value.positive{color:#a85e00;border:none;background:transparent}
+  .result-area .final-row .value.negative{color:#8c2f2f;border:none;background:transparent}
+  .result-area .final-row .value.zero{color:#a3aebd;border:none;background:transparent}
+  /* 副块：净收益 / 收益率，各占右栏一行 */
+  .result-area .result-item:nth-child(1){grid-column:2;grid-row:1}
+  .result-area .result-item:nth-child(2){grid-column:2;grid-row:2}
+  .result-area .result-item{flex-direction:row;align-items:center;justify-content:space-between;gap:4px;padding:0 7px;background:#fff;border-radius:10px;box-shadow:var(--s1)}
+  .result-area .result-item .label{font-size:8.5px;color:#8a9bb2;font-weight:600;text-align:left;line-height:1.2;white-space:nowrap;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .result-area .result-item .value{font-size:11.5px;line-height:16px;min-width:0;width:auto;padding:0;border-radius:0;background:transparent;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+  .result-area .result-item .value.positive{color:#0e9e75;background:transparent}
+  .result-area .result-item .value.negative{color:#e8890c;background:transparent}
+  .result-area .result-item .value.empty{color:#a3aebd;background:transparent}
+}
+/* 结算揭示动效：只在结果变化时播一次 */
+@media (prefers-reduced-motion: no-preference){
+  .result-area .final-row.fx-play{animation:finalPop .34s cubic-bezier(.16,1,.3,1) both,finalRing .85s ease-out both}
+}
+@keyframes finalPop{0%{transform:scale(.94);opacity:.5}55%{transform:scale(1.035)}100%{transform:scale(1);opacity:1}}
+@keyframes finalRing{0%{box-shadow:0 3px 10px rgba(246,166,35,.20),0 0 0 0 rgba(246,166,35,.35)}70%{box-shadow:0 3px 10px rgba(246,166,35,.20),0 0 0 10px rgba(246,166,35,.07)}100%{box-shadow:0 3px 10px rgba(246,166,35,.20),0 0 0 12px rgba(246,166,35,0)}}
 </style>
 </head>
 <body>
@@ -1063,7 +1091,7 @@ function updateSourceLabel(){const el=document.getElementById('sourceLabel');if(
 window.NavCache=NavCache;
 
 // ========== 获取当前记录（含收益率） ==========
-function getCurrentRecord(){const now=new Date();const amt=amount.value||'';const np=netProfit.textContent;let rr='—';const amtNum=parseFloat(amt);const npNum=parseFloat(np);if(amtNum>0&&!isNaN(npNum))rr=(npNum/amtNum*100).toFixed(2);return{timestamp:now.toLocaleString('zh-CN',{hour12:false}),tradeType:document.querySelector('input[name="tradeType"]:checked')?.value||'收包',amount:amt,bonusRate:bonus.value||'',fundCode:code.value.trim()||'',fundName:(()=>{const t=nameDisplay.textContent;return(t==='—'||t==='⏳ 查询...'||t==='❌ 查询失败')?'':t;})(),buyDate:buyDate.value||'',sellDate:sellDate.value||'',buyPrice:buyPrice.value||'',sellPrice:sellPrice.value||'',dividendPrice:divPrice.value||'',tradeTarget:target.value||'',netProfit:np,returnRate:rr,finalResult:finalResult.textContent||'—'};}
+function getCurrentRecord(){const now=new Date();const amt=amount.value||'';const np=netProfit.textContent;let rr='—';const amtNum=parseFloat(amt);const npNum=parseFloat(np);if(amtNum>0&&!isNaN(npNum))rr=(npNum/amtNum*100).toFixed(2);return{timestamp:now.toLocaleString('zh-CN',{hour12:false}),tradeType:document.querySelector('input[name="tradeType"]:checked')?.value||'收包',amount:amt,bonusRate:bonus.value||'',fundCode:code.value.trim()||'',fundName:(()=>{const t=nameDisplay.textContent;return(t==='—'||t==='⏳ 查询...'||t==='❌ 查询失败')?'':t;})(),buyDate:buyDate.value||'',sellDate:sellDate.value||'',buyPrice:buyPrice.value||'',sellPrice:sellPrice.value||'',dividendPrice:divPrice.value||'',tradeTarget:target.value||'',netProfit:np,returnRate:rr,finalResult:(finalResult.dataset.truth||finalResult.textContent)||'—'};}
 
 // ========== SheetJS 懒加载（仅在导出 Excel 时按需下载，避免阻塞首屏打开速度） ==========
 let _xlsxLoading=null;
@@ -1228,7 +1256,7 @@ function debounceSell(){clearTimeout(sellTimer);sellTimer=setTimeout(()=>{const 
 function updateDiv(){if(buyUnit===null||buyAcc===null||sellUnit===null||sellAcc===null){divPrice.value='';return;}let div=Number(((sellAcc-buyAcc)-(sellUnit-buyUnit)).toFixed(4));div=Math.max(0,div);divPrice.value=div;if(div>0)setStatus(`✅ 分红净值已自动计算 (累计 ${div.toFixed(4)})`,'success');else setStatus('✅ 区间内无分红','success');calculate();}
 
 // ========== 计算（含收益率） ==========
-function calculate(){const amt=parseFloat(amount.value)||0,b=parseFloat(bonus.value)||0;const bp=parseFloat(buyPrice.value)||0,sp=parseFloat(sellPrice.value)||0,dp=parseFloat(divPrice.value)||0;if(bp<=0||sp<=0){netProfit.textContent='—';netProfit.className='value empty';returnRate.textContent='—';returnRate.className='value empty';finalResult.textContent='—';finalResult.className='value zero';return;}const net=(amt/bp)*(sp+dp)-amt,fin=net+(amt/1000)*b;const f=v=>isFinite(v)?v.toFixed(2):'—';const nv=f(net),fv=f(fin);netProfit.textContent=nv;netProfit.className='value'+(net>0?' positive':net<0?' negative':'');const rr=amt>0?((net/amt)*100):0;returnRate.textContent=amt>0?rr.toFixed(2)+'%':'—';returnRate.className='value'+(rr>0?' positive':rr<0?' negative':'');finalResult.textContent=fv;finalResult.className='value'+(fin>0?' positive':fin<0?' negative':' zero');}
+function calculate(){const amt=parseFloat(amount.value)||0,b=parseFloat(bonus.value)||0;const bp=parseFloat(buyPrice.value)||0,sp=parseFloat(sellPrice.value)||0,dp=parseFloat(divPrice.value)||0;if(bp<=0||sp<=0){netProfit.textContent='—';netProfit.className='value empty';returnRate.textContent='—';returnRate.className='value empty';finalResult.textContent='—';delete finalResult.dataset.truth;finalResult.className='value zero';if(window.pulseFinal)window.pulseFinal(NaN);return;}const net=(amt/bp)*(sp+dp)-amt,fin=net+(amt/1000)*b;const f=v=>isFinite(v)?v.toFixed(2):'—';const nv=f(net),fv=f(fin);netProfit.textContent=nv;netProfit.className='value'+(net>0?' positive':net<0?' negative':'');const rr=amt>0?((net/amt)*100):0;returnRate.textContent=amt>0?rr.toFixed(2)+'%':'—';returnRate.className='value'+(rr>0?' positive':rr<0?' negative':'');finalResult.dataset.truth=fv;finalResult.className='value'+(fin>0?' positive':fin<0?' negative':' zero');if(window.pulseFinal)window.pulseFinal(fin);else finalResult.textContent=fv;}
 function setStatus(msg,type=''){statusMsg.textContent=msg;statusMsg.className='status-msg'+(type?' '+type:'');}
 
 // ========== 自动登记（核心逻辑） ==========
@@ -1574,6 +1602,55 @@ window.addEventListener('DOMContentLoaded',function(){
   showAlert();
   setTimeout(checkSyncFromURL,800);
 });
+</script>
+<script>
+/* ===== 结算揭示动效：值变化时播一次，播完静止 ===== */
+(function(){
+  var el=document.getElementById('finalResult');
+  if(!el) return;
+  var card=el.closest('.final-row');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var booted=false,lastVal=null,lastAt=0,raf=null,seq=0,clearTimer=null;
+  var animating=false,animTarget=null;
+  function markBooted(){booted=true;}
+  function stopAnim(){animating=false;animTarget=null;seq++;if(raf){cancelAnimationFrame(raf);raf=null;}card.classList.remove('fx-play');if(clearTimer){clearTimeout(clearTimer);clearTimer=null;}}
+  // 只有用户真的碰过页面之后才播，避免首屏自动补数据时乱闪
+  window.addEventListener('pointerdown',markBooted,{once:true,passive:true});
+  window.addEventListener('keydown',markBooted,{once:true});
+  // 唯一负责写 #finalResult 文本的入口：动画期间由 tick 独占，其他时候直接落终值
+  window.pulseFinal=function(fin){
+    if(!card) return;
+    if(typeof fin!=='number'||!isFinite(fin)){lastVal=null;stopAnim();el.textContent='—';return;}
+    var v=fin.toFixed(2),changed=(v!==lastVal);
+    lastVal=v;
+    if(animating){
+      if(animTarget===v) return;   // 正滚向它，交给动画，别抢
+      stopAnim();                  // 目标已变，停掉旧动画重来
+    }
+    if(!changed||!booted||reduce.matches||Date.now()-lastAt<800){
+      el.textContent=v;            // 不播：直接给终值
+      return;
+    }
+    lastAt=Date.now();
+    animating=true;animTarget=v;
+    card.classList.remove('fx-play');
+    void card.offsetWidth;         // 强制重排，动画可重入
+    card.classList.add('fx-play');
+    clearTimer=setTimeout(function(){card.classList.remove('fx-play');clearTimer=null;},900);
+    // 数字滚动：从当前显示值平滑滚到结算值
+    var from=parseFloat(el.textContent);
+    if(!isFinite(from)) from=0;
+    var my=++seq,t0=performance.now(),dur=700;
+    if(raf) cancelAnimationFrame(raf);
+    (function tick(t){
+      if(my!==seq) return;
+      var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+      el.textContent=(from+(fin-from)*e).toFixed(2);
+      if(p<1){raf=requestAnimationFrame(tick);}
+      else{el.textContent=v;animating=false;animTarget=null;raf=null;}
+    })(performance.now());
+  };
+})();
 </script>
 <!-- ============================================================
      访问统计埋点（把下面这段 <script> 注入到你网站的 </body> 之前）
