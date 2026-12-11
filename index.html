@@ -143,6 +143,7 @@ body::after{
 .btn-fetch.history:hover,.btn-fetch.latest:hover{transform:translateY(-2px)}
 .btn-fetch:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none}
 .status-msg{font-size:11px;color:var(--gray);text-align:center;min-height:16px;margin:0 0 8px;line-height:1.4}
+.status-msg:empty{display:none}
 .status-msg.success{color:var(--gr)}
 .status-msg.error{color:var(--r)}
 .status-msg.warning{color:#d98300}
@@ -317,7 +318,7 @@ body::after{
 :focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
 /* ===== 移动端适配（保留已调好的双列/对齐/均分规则并升级视觉） ===== */
 @media(max-width:600px){
-  body{padding:6px}
+  body{padding:6px 6px 0}
   .container{max-width:100%;border-radius:var(--r2);padding:12px 10px 14px;box-shadow:var(--s2)}
   .m-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px;margin-bottom:4px}
   .m-row .input-group,.m-row .net-group{margin-bottom:0}
@@ -367,7 +368,7 @@ body::after{
   .hint{font-size:8px;margin-top:4px}
 }
 @media(max-width:440px){
-  body{padding:8px}.container{padding:10px 8px 12px;border-radius:20px}.header h1{font-size:14px}.header .brand{font-size:8px}.header .dev-credit{font-size:9px}.tutorial-btn{width:24px;height:24px;font-size:12px}.alert-bar{font-size:12px;min-height:20px}.section-title{font-size:9px;margin-bottom:3px;padding-bottom:2px}.input-group,.radio-group{padding:0 6px 0 8px;border-radius:10px;margin-bottom:3px}.net-group{padding:0 6px 0 8px;border-radius:8px;margin-bottom:2px}.input-group label,.net-group label{font-size:11px;width:60px}.input-group input,.net-group input{font-size:13px;padding:9px 2px 9px 4px}.net-group input{padding:7px 2px 7px 4px}.input-group .fund-code{flex:0 0 66px;min-width:50px}.input-group .fund-name{font-size:11px}.radio-group{padding:3px;gap:3px;margin-bottom:3px}.radio-option{font-size:11px}.radio-option .seg-txt{padding:6px 0}.auto-row{margin-bottom:3px}.auto-row .btn-auto,.auto-row .btn-reset{font-size:11px;padding:7px 12px;min-width:50px;border-radius:10px}.btn-group{margin:4px 0 6px;gap:4px}.btn-fetch{font-size:11px;padding:9px 2px;border-radius:10px}.status-msg{font-size:10px;min-height:14px;margin-bottom:4px}.result-area{padding:5px 8px 5px;margin-top:6px;border-radius:12px}.result-item .value{font-size:13px;min-width:50px;line-height:20px;padding:0 8px}.final-row .value{font-size:18px;min-width:64px;line-height:30px;padding:0 10px}.final-row .label{font-size:12px}.save-section{margin-top:6px;gap:4px}.btn-save,.btn-view{font-size:11px;padding:9px 2px;flex:1 1 45%;min-width:60px}.history-count{font-size:10px;padding:3px 10px}.hint{font-size:9px;margin-top:4px}.modal{padding:16px 12px;max-height:78vh}.modal-body table{font-size:10px}.modal-body th,.modal-body td{padding:5px 3px}.col-toggle{font-size:9px;padding:2px 7px}.filter-section label{font-size:10px}.filter-section select,.filter-section input{font-size:10px;padding:3px 5px}.edit-group label{width:60px;font-size:10px}.edit-group input,.edit-group select{font-size:11px;padding:5px 6px}.quick-filter .qf-btn,.sort-control .qf-btn,.hist-bar .qf-btn{font-size:10px;padding:3px 9px}.hist-bar .trade-tag{padding:3px 9px;font-size:10px}.adv-panel{padding:6px 8px}.source-selector{gap:4px;padding:3px 5px}.source-selector .radio-label{font-size:10px}.source-status{font-size:9px}.stats-group label{font-size:10px}.stats-group select{font-size:10px}.stats-table{font-size:9px}
+  body{padding:8px 8px 0}.container{padding:10px 8px 12px;border-radius:20px}.header h1{font-size:14px}.header .brand{font-size:8px}.header .dev-credit{font-size:9px}.tutorial-btn{width:24px;height:24px;font-size:12px}.alert-bar{font-size:12px;min-height:20px}.section-title{font-size:9px;margin-bottom:3px;padding-bottom:2px}.input-group,.radio-group{padding:0 6px 0 8px;border-radius:10px;margin-bottom:3px}.net-group{padding:0 6px 0 8px;border-radius:8px;margin-bottom:2px}.input-group label,.net-group label{font-size:11px;width:60px}.input-group input,.net-group input{font-size:13px;padding:9px 2px 9px 4px}.net-group input{padding:7px 2px 7px 4px}.input-group .fund-code{flex:0 0 66px;min-width:50px}.input-group .fund-name{font-size:11px}.radio-group{padding:3px;gap:3px;margin-bottom:3px}.radio-option{font-size:11px}.radio-option .seg-txt{padding:6px 0}.auto-row{margin-bottom:3px}.auto-row .btn-auto,.auto-row .btn-reset{font-size:11px;padding:7px 12px;min-width:50px;border-radius:10px}.btn-group{margin:4px 0 6px;gap:4px}.btn-fetch{font-size:11px;padding:9px 2px;border-radius:10px}.status-msg{font-size:10px;min-height:14px;margin-bottom:4px}.result-area{padding:5px 8px 5px;margin-top:6px;border-radius:12px}.result-item .value{font-size:13px;min-width:50px;line-height:20px;padding:0 8px}.final-row .value{font-size:18px;min-width:64px;line-height:30px;padding:0 10px}.final-row .label{font-size:12px}.save-section{margin-top:6px;gap:4px}.btn-save,.btn-view{font-size:11px;padding:9px 2px;flex:1 1 45%;min-width:60px}.history-count{font-size:10px;padding:3px 10px}.hint{font-size:9px;margin-top:4px}.modal{padding:16px 12px;max-height:78vh}.modal-body table{font-size:10px}.modal-body th,.modal-body td{padding:5px 3px}.col-toggle{font-size:9px;padding:2px 7px}.filter-section label{font-size:10px}.filter-section select,.filter-section input{font-size:10px;padding:3px 5px}.edit-group label{width:60px;font-size:10px}.edit-group input,.edit-group select{font-size:11px;padding:5px 6px}.quick-filter .qf-btn,.sort-control .qf-btn,.hist-bar .qf-btn{font-size:10px;padding:3px 9px}.hist-bar .trade-tag{padding:3px 9px;font-size:10px}.adv-panel{padding:6px 8px}.source-selector{gap:4px;padding:3px 5px}.source-selector .radio-label{font-size:10px}.source-status{font-size:9px}.stats-group label{font-size:10px}.stats-group select{font-size:10px}.stats-table{font-size:9px}
 }
 @media(max-width:380px){
   .input-group label,.net-group label{width:50px;font-size:10px}.input-group input,.net-group input{font-size:12px}.input-group .fund-code{flex:0 0 56px;min-width:44px}.final-row .value{font-size:16px;min-width:58px;line-height:26px;padding:0 8px}.header h1{font-size:13px}.btn-save,.btn-view{font-size:10px;padding:7px 2px}.modal-body table{font-size:9px}.radio-group{gap:3px;padding:2px}.radio-option{font-size:10px}.radio-option .seg-txt{padding:5px 0}.auto-row .btn-auto,.auto-row .btn-reset{font-size:10px;padding:6px 8px;min-width:44px}.edit-group label{width:50px;font-size:10px}.edit-group input,.edit-group select{font-size:11px}.quick-filter .qf-btn,.sort-control .qf-btn,.hist-bar .qf-btn{font-size:10px;padding:2px 8px}.hist-bar .trade-tag{padding:2px 8px;font-size:10px}.alert-bar{font-size:11px;min-height:18px}.tutorial-btn{width:24px;height:24px;font-size:13px}.source-selector{gap:4px;padding:2px 4px}.source-selector .radio-label{font-size:10px}.source-status{font-size:9px}.stats-group label{font-size:10px}.stats-table{font-size:9px}
@@ -424,7 +425,7 @@ body::after{
     <div class="header-top"><span class="brand">⚡ 天天向上 · 专属</span><span class="dev-credit">开发者 —— 小小</span></div>
     <div class="title-wrapper"><h1>基金收益计算器</h1><button class="tutorial-btn" id="tutorialBtn">❓</button></div>
   </div>
-  <div id="alertBar" class="alert-bar no-alert">📋 今日无应结算</div>
+  <div id="alertBar" class="alert-bar no-alert">📋 今日无应结算 · 改日期或代码自动取净值</div>
   <div class="section-title">📋 参数设置<button class="follow-open-btn" id="followOpenBtn">⭐ 我的关注 <span class="fob-count" id="followCount">0</span></button></div>
   <div class="m-row row-amount-type">
     <div class="input-group"><label>金额(元)</label><input type="number" id="amount" step="any"></div>
@@ -452,7 +453,7 @@ body::after{
   <div class="input-group m-align"><label>免手续费</label><select id="feeFreeDays"><option value="7" selected>7天（默认）</option><option value="30">30天</option><option value="custom">自定义</option></select><input type="number" id="feeFreeCustom" class="fee-custom" min="1" step="1" placeholder="天数" style="display:none"></div>
   <div class="input-group m-align"><label>卖出日期</label><input type="date" id="sellDate"></div>
   <div class="btn-group"><button class="btn-fetch history" id="fetchHistory">📅 历史净值 → 买入</button><button class="btn-fetch latest" id="fetchLatest">📥 最新净值 → 卖出</button></div>
-  <div id="statusMsg" class="status-msg">💡 修改日期或基金代码自动获取净值</div>
+  <div id="statusMsg" class="status-msg"></div>
   <div class="source-selector">
     <span class="source-status">📡 当前数据源：<span class="source-name" id="sourceLabel">自动选择中…</span></span>
   </div>
@@ -1160,7 +1161,7 @@ function calcTotals(records){let net=0,fin=0,amt=0,bonusSum=0;records.forEach(r=
 function fmtTotal(n){if(n===0)return '0.0';if(Math.abs(n)>=10000)return n.toExponential(2);return n.toFixed(1);}
 
 // ========== 今日应结算 ==========
-function showAlert(){const today=new Date().toISOString().slice(0,10),count=historyRecords.filter(r=>r.sellDate===today).length;if(count>0){alertBar.textContent=`⚠️ 今日应结算 ${count} 单 (卖出日期为今日)`;alertBar.className='alert-bar has-alert';}else{alertBar.textContent='📋 今日无应结算';alertBar.className='alert-bar no-alert';}}
+function showAlert(){const today=todayStr(),count=historyRecords.filter(r=>r.sellDate===today).length;if(count>0){alertBar.textContent=`⚠️ 今日应结算 ${count} 单 (卖出日期为今日)`;alertBar.className='alert-bar has-alert';}else{alertBar.textContent='📋 今日无应结算 · 改日期或代码自动取净值';alertBar.className='alert-bar no-alert';}}
 
 // ========== 快速筛选 ==========
 function applyQuickFilter(type){const keep=currentFilter.tradeType;if(type==='buy'){currentFilter={field:'buyDate',type:'date',date:todayStr(),year:'',month:'',tradeType:keep};}else if(type==='sell'){currentFilter={field:'sellDate',type:'date',date:todayStr(),year:'',month:'',tradeType:keep};}else if(type==='nextsell'){currentFilter={field:'sellDate',type:'date',date:nextTradingDayStr(),year:'',month:'',tradeType:keep};}else{currentFilter={field:'buyDate',type:'all',date:'',year:'',month:'',tradeType:keep};}syncFilterUI();renderHistory();}
@@ -1609,7 +1610,7 @@ window.addEventListener('DOMContentLoaded',function(){
   var el=document.getElementById('finalResult');
   if(!el) return;
   var card=el.closest('.final-row');
-  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
   var booted=false,lastVal=null,lastAt=0,raf=null,seq=0,clearTimer=null;
   var animating=false,animTarget=null;
   function markBooted(){booted=true;}
