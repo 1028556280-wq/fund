@@ -206,7 +206,7 @@ body::after{
 .hist-bar{display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:nowrap;position:relative}
 .hist-bar .tags{display:flex;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
 .hist-bar .tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;flex:0 0 auto}
-.hist-bar .qf-btn{padding:5px 12px;border-radius:20px;border:1px solid #d9e1ec;background:var(--bg);font-size:12px;font-weight:700;color:#5a6e8a;cursor:pointer;transition:all var(--dur);user-select:none;font-family:var(--font);white-space:nowrap;line-height:18px;flex:0 0 auto}
+.hist-bar .qf-btn{padding:5px 10px;border-radius:20px;border:1px solid #d9e1ec;background:var(--bg);font-size:12px;font-weight:700;color:#5a6e8a;cursor:pointer;transition:all var(--dur);user-select:none;font-family:var(--font);white-space:nowrap;line-height:18px;flex:0 0 auto}
 .hist-bar .qf-btn:hover{background:#e7edf7}
 .hist-bar .qf-btn.active{background:var(--p);color:#fff;border-color:var(--p);box-shadow:0 4px 10px rgba(47,111,237,.25)}
 .hist-bar .qf-btn.icon{padding:5px 9px;font-size:13px}
@@ -220,8 +220,9 @@ body::after{
 .drop-menu button.sep{margin-top:3px;border-radius:0 0 8px 8px;border-top:1px solid var(--bdr);color:var(--gray);font-weight:600}
 .adv-panel{display:none;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin:0 0 9px;padding:8px 10px;background:#f5f8fd;border:1px solid #e3ebf7;border-radius:10px;padding-bottom:8px}
 .adv-panel.open{display:flex}
+.only-sm{display:none}
 @media (max-width:330px){.hist-bar{flex-wrap:wrap;row-gap:5px}.hist-bar .tools{margin-left:0}}
-@media (max-width:480px){.hide-sm{display:none}}
+@media (max-width:640px){.hide-sm{display:none}.only-sm{display:inline}}
 .col-control{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--bdr)}
 .col-toggle{font-size:10px;padding:3px 10px;border-radius:14px;background:var(--bdr);color:#5a6e8a;border:1px solid transparent;cursor:pointer;transition:all var(--dur);user-select:none;font-weight:600;font-family:var(--font)}
 .col-toggle.active{background:var(--p);color:#fff;border-color:var(--p)}
@@ -371,7 +372,7 @@ body::after{
   body{padding:8px 8px 0}.container{padding:10px 8px 12px;border-radius:20px}.header h1{font-size:14px}.header .brand{font-size:8px}.header .dev-credit{font-size:9px}.tutorial-btn{width:24px;height:24px;font-size:12px}.alert-bar{font-size:12px;min-height:20px}.section-title{font-size:9px;margin-bottom:3px;padding-bottom:2px}.input-group,.radio-group{padding:0 6px 0 8px;border-radius:10px;margin-bottom:3px}.net-group{padding:0 6px 0 8px;border-radius:8px;margin-bottom:2px}.input-group label,.net-group label{font-size:11px;width:60px}.input-group input,.net-group input{font-size:13px;padding:9px 2px 9px 4px}.net-group input{padding:7px 2px 7px 4px}.input-group .fund-code{flex:0 0 66px;min-width:50px}.input-group .fund-name{font-size:11px}.radio-group{padding:3px;gap:3px;margin-bottom:3px}.radio-option{font-size:11px}.radio-option .seg-txt{padding:6px 0}.auto-row{margin-bottom:3px}.auto-row .btn-auto,.auto-row .btn-reset{font-size:11px;padding:7px 12px;min-width:50px;border-radius:10px}.btn-group{margin:4px 0 6px;gap:4px}.btn-fetch{font-size:11px;padding:9px 2px;border-radius:10px}.status-msg{font-size:10px;min-height:14px;margin-bottom:4px}.result-area{padding:5px 8px 5px;margin-top:6px;border-radius:12px}.result-item .value{font-size:13px;min-width:50px;line-height:20px;padding:0 8px}.final-row .value{font-size:18px;min-width:64px;line-height:30px;padding:0 10px}.final-row .label{font-size:12px}.save-section{margin-top:6px;gap:4px}.btn-save,.btn-view{font-size:11px;padding:9px 2px;flex:1 1 45%;min-width:60px}.history-count{font-size:10px;padding:3px 10px}.hint{font-size:9px;margin-top:4px}.modal{padding:16px 12px;max-height:78vh}.modal-body table{font-size:10px}.modal-body th,.modal-body td{padding:5px 3px}.col-toggle{font-size:9px;padding:2px 7px}.filter-section label{font-size:10px}.filter-section select,.filter-section input{font-size:10px;padding:3px 5px}.edit-group label{width:60px;font-size:10px}.edit-group input,.edit-group select{font-size:11px;padding:5px 6px}.quick-filter .qf-btn,.sort-control .qf-btn,.hist-bar .qf-btn{font-size:10px;padding:3px 9px}.hist-bar .trade-tag{padding:3px 9px;font-size:10px}.adv-panel{padding:6px 8px}.source-selector{gap:4px;padding:3px 5px}.source-selector .radio-label{font-size:10px}.source-status{font-size:9px}.stats-group label{font-size:10px}.stats-group select{font-size:10px}.stats-table{font-size:9px}
 }
 @media(max-width:380px){
-  .input-group label,.net-group label{width:50px;font-size:10px}.input-group input,.net-group input{font-size:12px}.input-group .fund-code{flex:0 0 56px;min-width:44px}.final-row .value{font-size:16px;min-width:58px;line-height:26px;padding:0 8px}.header h1{font-size:13px}.btn-save,.btn-view{font-size:10px;padding:7px 2px}.modal-body table{font-size:9px}.radio-group{gap:3px;padding:2px}.radio-option{font-size:10px}.radio-option .seg-txt{padding:5px 0}.auto-row .btn-auto,.auto-row .btn-reset{font-size:10px;padding:6px 8px;min-width:44px}.edit-group label{width:50px;font-size:10px}.edit-group input,.edit-group select{font-size:11px}.quick-filter .qf-btn,.sort-control .qf-btn,.hist-bar .qf-btn{font-size:10px;padding:2px 8px}.hist-bar .trade-tag{padding:2px 8px;font-size:10px}.alert-bar{font-size:11px;min-height:18px}.tutorial-btn{width:24px;height:24px;font-size:13px}.source-selector{gap:4px;padding:2px 4px}.source-selector .radio-label{font-size:10px}.source-status{font-size:9px}.stats-group label{font-size:10px}.stats-table{font-size:9px}
+  .input-group label,.net-group label{width:50px;font-size:10px}.input-group input,.net-group input{font-size:12px}.input-group .fund-code{flex:0 0 56px;min-width:44px}.final-row .value{font-size:16px;min-width:58px;line-height:26px;padding:0 8px}.header h1{font-size:13px}.btn-save,.btn-view{font-size:10px;padding:7px 2px}.modal-body table{font-size:9px}.radio-group{gap:3px;padding:2px}.radio-option{font-size:10px}.radio-option .seg-txt{padding:5px 0}.auto-row .btn-auto,.auto-row .btn-reset{font-size:10px;padding:6px 8px;min-width:44px}.edit-group label{width:50px;font-size:10px}.edit-group input,.edit-group select{font-size:11px}.quick-filter .qf-btn,.sort-control .qf-btn,.hist-bar .qf-btn{font-size:10px;padding:2px 6px}.hist-bar .qf-btn.icon{padding:4px 7px}.hist-bar .trade-tag{padding:2px 8px;font-size:10px}.alert-bar{font-size:11px;min-height:18px}.tutorial-btn{width:24px;height:24px;font-size:13px}.source-selector{gap:4px;padding:2px 4px}.source-selector .radio-label{font-size:10px}.source-status{font-size:9px}.stats-group label{font-size:10px}.stats-table{font-size:9px}
 }
 /* ===== 入场动效：一次性编排，尊重 reduced-motion ===== */
 @media (prefers-reduced-motion: no-preference){
@@ -561,6 +562,7 @@ body::after{
           </div>
         </div>
         <button class="qf-btn active" id="sortToggle" title="点击切换正序/倒序">卖出日期 倒序 ▼</button>
+        <button class="qf-btn icon" id="batchBtn" title="一键更新全部（当前筛选内卖出日已到的记录）">🔄</button>
         <button class="qf-btn icon" id="advBtn" title="更多筛选">⚙</button>
       </div>
     </div>
@@ -1118,7 +1120,86 @@ function copyRecord(record){if(!record){setStatus('⚠️ 无有效记录可复�
 function fallbackCopy(text){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');setStatus('✅ 记录已复制到剪贴板','success');}catch(e){setStatus('❌ 复制失败','error');}document.body.removeChild(ta);}
 
 // ========== 更新记录 ==========
-async function updateRecord(i){const r=historyRecords[i];if(!r)return;const {fundCode,buyDate:bDate,sellDate:sDate}=r;if(!fundCode||!bDate||!sDate){alert('缺少基金代码、买入日期或卖出日期');return;}try{const b=await fetchNetValueOnDate(fundCode,bDate),s=await fetchNetValueOnDate(fundCode,sDate);const div=Math.max(0,Number(((s.accNav-b.accNav)-(s.unitNav-b.unitNav)).toFixed(4)));r.buyPrice=b.unitNav;r.sellPrice=s.unitNav;r.dividendPrice=div;const amt=parseFloat(r.amount)||0,bonusRate=parseFloat(r.bonusRate)||0,bp=parseFloat(r.buyPrice)||0,sp=parseFloat(r.sellPrice)||0,dp=parseFloat(r.dividendPrice)||0;if(bp>0&&sp>0){const np=(amt/bp)*(sp+dp)-amt;r.netProfit=np.toFixed(2);r.returnRate=amt>0?((np/amt)*100).toFixed(2):'—';r.finalResult=(np+(amt/1000)*bonusRate).toFixed(2);}else{r.netProfit='—';r.returnRate='—';r.finalResult='—';}saveHistory();if($('historyModal').classList.contains('active'))renderHistory();setStatus('✅ 记录已更新','success');copyRecord(r);showAlert();}catch(e){alert('更新失败：'+e.message);}}
+// 刷新单条记录的净值与结算值（无副作用：不落盘、不重绘、不提示）
+async function refreshRecordData(r){
+  const {fundCode,buyDate:bDate,sellDate:sDate}=r;
+  if(!fundCode||!bDate||!sDate) throw new Error('缺少基金代码、买入日期或卖出日期');
+  const b=await fetchNetValueOnDate(fundCode,bDate),s=await fetchNetValueOnDate(fundCode,sDate);
+  if(!b||!(b.unitNav>0)) throw new Error(bDate+' 无净值');
+  if(!s||!(s.unitNav>0)) throw new Error(sDate+' 无净值');
+  const before=[r.buyPrice,r.sellPrice,r.dividendPrice,r.netProfit,r.returnRate,r.finalResult].join('|');
+  const div=Math.max(0,Number(((s.accNav-b.accNav)-(s.unitNav-b.unitNav)).toFixed(4)));
+  r.buyPrice=b.unitNav;r.sellPrice=s.unitNav;r.dividendPrice=div;
+  const amt=parseFloat(r.amount)||0,bonusRate=parseFloat(r.bonusRate)||0,bp=parseFloat(r.buyPrice)||0,sp=parseFloat(r.sellPrice)||0,dp=parseFloat(r.dividendPrice)||0;
+  if(bp>0&&sp>0){const np=(amt/bp)*(sp+dp)-amt;r.netProfit=np.toFixed(2);r.returnRate=amt>0?((np/amt)*100).toFixed(2):'—';r.finalResult=(np+(amt/1000)*bonusRate).toFixed(2);}
+  else{r.netProfit='—';r.returnRate='—';r.finalResult='—';}
+  return before!==[r.buyPrice,r.sellPrice,r.dividendPrice,r.netProfit,r.returnRate,r.finalResult].join('|');
+}
+async function updateRecord(i){const r=historyRecords[i];if(!r)return;if(!r.fundCode||!r.buyDate||!r.sellDate){alert('缺少基金代码、买入日期或卖出日期');return;}try{await refreshRecordData(r);saveHistory();if($('historyModal').classList.contains('active'))renderHistory();setStatus('✅ 记录已更新','success');copyRecord(r);showAlert();}catch(e){alert('更新失败：'+e.message);}}
+
+// ========== 一键更新全部 ==========
+let batchBusy=false,batchAbort=false,silentAt=0;
+function navIncomplete(r){const bp=parseFloat(r.buyPrice),sp=parseFloat(r.sellPrice),fr=parseFloat(r.finalResult);return !(bp>0)||!(sp>0)||!isFinite(fr);}
+function addDaysStr(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymdLocal(d);}
+function setBatchProg(txt){const el=$('batchProg');if(el)el.textContent=txt?(' ｜ '+txt):'';}
+async function batchUpdateAll(){
+  const btn=$('batchBtn');if(!btn)return;
+  if(batchBusy){batchAbort=true;setStatus('⏹ 正在停止…','warning');return;}   // 运行中再点=停止
+  const list=filterRecords(historyRecords).slice(),today=todayStr();
+  const targets=list.filter(r=>r.fundCode&&r.buyDate&&r.sellDate&&r.sellDate<=today);
+  const skipped=list.length-targets.length;
+  if(!targets.length){setStatus(skipped?`⚠️ 当前列表 ${skipped} 条卖出日都在今天之后，暂无需要更新的记录`:'⚠️ 当前列表没有可更新的记录','warning');return;}
+  const est=Math.ceil(targets.length*0.8);
+  if(!confirm(`一键更新 ${targets.length} 条记录？\n\n只更新「卖出日 ≤ 今天」的记录${skipped?`，另有 ${skipped} 条未到期会跳过`:''}。\n预计 ${est}~${Math.ceil(targets.length*2.5)} 秒，中途可再点 🔄 停止。`))return;
+  batchBusy=true;batchAbort=false;
+  btn.classList.add('on');btn.textContent='⏸';btn.title='点击停止';
+  let ok=0,changed=0,stopped=false;const fails=[];
+  try{
+    for(let i=0;i<targets.length;i++){
+      if(batchAbort){stopped=true;break;}
+      const r=targets[i];
+      setBatchProg(`更新中 ${i+1}/${targets.length}`);
+      try{const ch=await refreshRecordData(r);ok++;if(ch)changed++;saveHistory();}   // 逐条落盘，中途退出不丢
+      catch(e){fails.push({name:r.fundName||r.fundCode||'未知',date:r.sellDate||'',msg:(e&&e.message)||'未知错误'});}
+      if(i<targets.length-1&&!batchAbort)await new Promise(res=>setTimeout(res,200));  // 限速，防接口封禁
+    }
+  }finally{
+    batchBusy=false;batchAbort=false;
+    btn.classList.remove('on');btn.textContent='🔄';btn.title='一键更新全部（当前筛选内卖出日已到的记录）';
+    setBatchProg('');
+    if($('historyModal').classList.contains('active'))renderHistory();
+    showAlert();
+  }
+  const parts=[`${stopped?'⏹ 已停止':'✅ 更新完成'} ${ok}/${targets.length} 条`];
+  if(changed)parts.push(`${changed} 条数值有变化`);
+  if(fails.length)parts.push(`${fails.length} 条失败`);
+  if(skipped)parts.push(`跳过 ${skipped} 条未到期`);
+  setStatus(parts.join('，'),fails.length?'warning':'success');
+  if(fails.length){const lines=fails.slice(0,4).map(f=>`• ${f.name} ${f.date}：${f.msg}`).join('\n');alert(`${fails.length} 条未能更新（净值可能尚未公布，已保留原值）：\n\n${lines}${fails.length>4?'\n…':''}`);}
+}
+
+// 打开历史记录时静默补齐「最近 7 天且净值不全」的记录（不提示、失败静默、10 分钟内只跑一次）
+async function silentRefreshRecent(){
+  if(batchBusy)return;
+  if(window.__disableSilentRefresh)return;          // 测试/调试开关
+  if(navigator.onLine===false)return;               // 离线不发请求
+  const now=Date.now();if(now-silentAt<600000)return;
+  silentAt=now;
+  const today=todayStr(),from=addDaysStr(today,-7);
+  const list=historyRecords.filter(r=>r.fundCode&&r.buyDate&&r.sellDate&&r.sellDate<=today&&r.sellDate>=from&&navIncomplete(r));
+  if(!list.length)return;
+  let ok=0;
+  for(const r of list){
+    if(batchBusy)break;                       // 用户手动批量优先
+    try{if(await refreshRecordData(r)){ok++;saveHistory();}}catch(e){/* 净值未公布：保留原值 */} 
+    await new Promise(res=>setTimeout(res,250));
+  }
+  if(ok){
+    if($('historyModal').classList.contains('active'))renderHistory();
+    showAlert();
+    setStatus(`✅ 已静默补齐 ${ok} 条近期记录的净值`,'success');
+  }
+}
 
 // ========== 编辑记录 ==========
 function editRecord(i){const r=historyRecords[i];if(!r)return;const form=$('editForm');form.innerHTML=`
@@ -1180,7 +1261,7 @@ function nextTradingDayStr(){const d=new Date();d.setDate(d.getDate()+1);while(!
 function sellDateLabel(sd){sd=(sd||'').slice(0,10);if(!sd)return '—';if(sd===todayStr())return '今日';if(sd===nextTradingDayStr())return '次日';return sd.slice(5);}
 function renderHistory(){const body=$('modalBody');let filtered=filterRecords(historyRecords);filtered.sort((a,b)=>{const da=a.sellDate||'',db=b.sellDate||'';if(da===''&&db==='')return 0;if(da==='')return 1;if(db==='')return -1;return currentSort==='sellAsc'?da.localeCompare(db):db.localeCompare(da);});const totals=calcTotals(filtered);if(!filtered.length){body.innerHTML='<div class="empty-msg">暂无记录</div>';return;}
 const netCls=recFinClass(totals.netSum),finCls=recFinClass(totals.finalSum);
-let html=`<div class="rec-total">共 ${filtered.length} 条 ｜ 净收益 <span class="${netCls}">${fmtSigned(totals.netSum)}</span> ｜ 结算 <span class="${finCls}">${fmtSigned(totals.finalSum)}</span></div><div class="rec-list">`;
+let html=`<div class="rec-total">共 ${filtered.length} 条 ｜ 净收益 <span class="${netCls}">${fmtSigned(totals.netSum)}</span> ｜ 结算 <span class="${finCls}">${fmtSigned(totals.finalSum)}</span><span id="batchProg"></span></div><div class="rec-list">`;
 filtered.forEach(r=>{const realIdx=historyRecords.indexOf(r);
 const amt=parseFloat(r.amount)||0;const fin=parseFloat(r.finalResult);const net=parseFloat(r.netProfit);
 const name=(r.fundName||r.fundCode||'未知').trim();
@@ -1231,9 +1312,9 @@ body.querySelectorAll('.continue-btn').forEach(b=>b.addEventListener('click',fun
 body.querySelectorAll('.edit-btn').forEach(b=>b.addEventListener('click',function(){editRecord(parseInt(this.dataset.index));}));
 body.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',function(){copyRecord(historyRecords[parseInt(this.dataset.index)]);}));
 body.querySelectorAll('.del-btn').forEach(b=>b.addEventListener('click',function(){deleteRecord(parseInt(this.dataset.index));}));}
-function openModal(){syncFilterUI();renderHistory();$('historyModal').classList.add('active');document.body.style.overflow='hidden';updateSortUI();}
+function openModal(){syncFilterUI();renderHistory();$('historyModal').classList.add('active');document.body.style.overflow='hidden';updateSortUI();silentRefreshRecent();}
 function closeModal(){$('historyModal').classList.remove('active');document.body.style.overflow='';}
-function updateSortUI(){const b=$('sortToggle');if(!b)return;const desc=currentSort==='sellDesc';b.innerHTML='<span class="hide-sm">卖出日期 </span>'+(desc?'倒序 ▼':'正序 ▲');b.classList.toggle('active',desc);}
+function updateSortUI(){const b=$('sortToggle');if(!b)return;const desc=currentSort==='sellDesc';b.innerHTML='<span class="hide-sm">卖出日期 '+(desc?'倒序 ▼':'正序 ▲')+'</span><span class="only-sm">'+(desc?'↓':'↑')+'</span>';b.title='卖出日期'+(desc?'倒序（点击切换正序）':'正序（点击切换倒序）');b.classList.toggle('active',desc);}
 function setupSortControls(){$('sortToggle').addEventListener('click',function(){currentSort=currentSort==='sellDesc'?'sellAsc':'sellDesc';updateSortUI();renderHistory();});}
 function updateTradeTagUI(){document.querySelectorAll('#historyModal .trade-tag[data-trade]').forEach(t=>{t.classList.toggle('active',t.dataset.trade===currentFilter.tradeType);});}
 
@@ -1328,6 +1409,7 @@ feeFreeCustom.addEventListener('input',function(){if(feeFreeDays.value==='custom
 
 $('viewBtn').addEventListener('click',openModal);
 $('closeHistory').addEventListener('click',closeModal);
+$('batchBtn').addEventListener('click',batchUpdateAll);
 $('historyModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
 $('exportExcel').addEventListener('click',async function(){setStatus('⏳ 正在准备 Excel 导出...');await exportExcel(historyRecords);setStatus(`✅ 已导出 ${historyRecords.length} 条记录`,'success');});
 $('clearAll').addEventListener('click',function(){if(confirm('确定清空所有历史记录？不可撤销！')){historyRecords=[];saveHistory();renderHistory();setStatus('🗑️ 已清空所有历史记录','warning');if(!historyRecords.length)$('modalBody').innerHTML='<div class="empty-msg">暂无记录</div>';showAlert();pushWatchlist(true);}});
