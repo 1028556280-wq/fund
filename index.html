@@ -992,6 +992,7 @@ function calcSellDate(){
   const sellDay=prevTradingDay(sellConfirmDay);
   const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   sellDate.value=fmt(sellDay);
+  if(syncSellSource()){calculate();saveLocal();}
   return true;
 }
 const fmtDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1031,6 +1032,8 @@ let visibleCols={};COLS.forEach(c=>visibleCols[c.key]=true);
 try{const s=localStorage.getItem(SK.cols);if(s){const p=JSON.parse(s);COLS.forEach(c=>{if(p[c.key]!==undefined)visibleCols[c.key]=p[c.key];});}}catch(e){}
 let currentFilter={field:'buyDate',type:'all',year:'',month:'',date:'',tradeType:'all'},currentSort='sellDesc';
 let historyRecords=[], buyUnit=null,buyAcc=null,sellUnit=null,sellAcc=null,currentSource='';
+// 净值归属 key（code|date）：用于前端源头联动，代码/日期变化时旧净值立即作废
+let buyNavKey='',sellNavKey='';
 
 // ========== DOM 引用 ==========
 const $=id=>document.getElementById(id);
@@ -1377,11 +1380,18 @@ Object.keys(groups).forEach(k=>{const recs=groups[k].records;let amt=0,net=0,fin
 
 // ========== 净值自动获取 ==========
 let buyTimer=null,sellTimer=null;
-async function autoFetchBuy(){const c=code.value.trim(),d=buyDate.value,g=$('buyGroup');if(!c||!d){buyPrice.value='';g.classList.remove('highlight');buyUnit=buyAcc=null;calculate();setStatus('请填写基金代码和买入日期','');return;}try{const {unitNav,accNav}=await fetchNetValueOnDate(c,d);buyPrice.value=unitNav;buyUnit=unitNav;buyAcc=accNav;g.classList.add('highlight');setTimeout(()=>g.classList.remove('highlight'),2500);setStatus(`✅ ${d} 单位净值 ${unitNav}，累计净值 ${accNav}`,'success');calculate();saveLocal();updateDiv();}catch(err){buyPrice.value='';g.classList.remove('highlight');buyUnit=buyAcc=null;calculate();saveLocal();if(window._lastRealtime){const r=window._lastRealtime;currentSource=`腾讯财经 (实时) ${r.date} 净值 ${r.unitNav}（仅供参考）`;updateSourceLabel();setStatus(`⚠️ 目标日期 ${d} 无净值，以上为最新实时数据`,'warning');}else{setStatus(`❌ ${d} 无净值数据`,'error');currentSource='❌ 无可用数据源';updateSourceLabel();}}}
-async function fetchSellPrice(c,d){const g=$('sellGroup');if(!c||!d){sellPrice.value='';g.classList.remove('highlight');sellUnit=sellAcc=null;calculate();saveLocal();setStatus('请填写基金代码和卖出日期','');return;}try{const {unitNav,accNav}=await fetchNetValueOnDate(c,d);sellPrice.value=unitNav;sellUnit=unitNav;sellAcc=accNav;g.classList.add('highlight');setTimeout(()=>g.classList.remove('highlight'),2500);setStatus(`✅ ${d} 单位净值 ${unitNav}，累计净值 ${accNav}`,'success');calculate();saveLocal();updateDiv();}catch(err){sellPrice.value='';g.classList.remove('highlight');sellUnit=sellAcc=null;calculate();saveLocal();if(window._lastRealtime){const r=window._lastRealtime;currentSource=`腾讯财经 (实时) ${r.date} 净值 ${r.unitNav}（仅供参考）`;updateSourceLabel();setStatus(`⚠️ 目标日期 ${d} 无净值，以上为最新实时数据`,'warning');}else{setStatus(`❌ ${d} 无净值数据`,'error');currentSource='❌ 无可用数据源';updateSourceLabel();}}}
+// ===== 前端源头联动：代码/买入日期/卖出日期变化时，旧净值立即作废（避免残留错值） =====
+function clearBuyNav(){buyPrice.value='';buyUnit=buyAcc=null;divPrice.value='';const bg=$('buyGroup');if(bg)bg.classList.remove('highlight');}
+function clearSellNav(){sellPrice.value='';sellUnit=sellAcc=null;divPrice.value='';const sg=$('sellGroup');if(sg)sg.classList.remove('highlight');}
+function buyKeyNow(){return code.value.trim()+'|'+buyDate.value;}
+function sellKeyNow(){return code.value.trim()+'|'+sellDate.value;}
+function syncBuySource(){const k=buyKeyNow();if(k===buyNavKey)return false;buyNavKey=k;clearBuyNav();return true;}
+function syncSellSource(){const k=sellKeyNow();if(k===sellNavKey)return false;sellNavKey=k;clearSellNav();return true;}
+async function autoFetchBuy(){const c=code.value.trim(),d=buyDate.value,g=$('buyGroup'),key=c+'|'+d;buyNavKey=key;if(!c||!d){clearBuyNav();calculate();saveLocal();setStatus('请填写基金代码和买入日期','');return;}try{const {unitNav,accNav}=await fetchNetValueOnDate(c,d);if(buyKeyNow()!==key)return;buyPrice.value=unitNav;buyUnit=unitNav;buyAcc=accNav;g.classList.add('highlight');setTimeout(()=>g.classList.remove('highlight'),2500);setStatus(`✅ ${d} 单位净值 ${unitNav}，累计净值 ${accNav}`,'success');calculate();saveLocal();updateDiv();}catch(err){if(buyKeyNow()!==key)return;clearBuyNav();calculate();saveLocal();if(window._lastRealtime){const r=window._lastRealtime;currentSource=`腾讯财经 (实时) ${r.date} 净值 ${r.unitNav}（仅供参考）`;updateSourceLabel();setStatus(`⚠️ 目标日期 ${d} 无净值，以上为最新实时数据`,'warning');}else{setStatus(`❌ ${d} 无净值数据`,'error');currentSource='❌ 无可用数据源';updateSourceLabel();}}}
+async function fetchSellPrice(c,d){const g=$('sellGroup'),key=c+'|'+d;sellNavKey=key;if(!c||!d){clearSellNav();calculate();saveLocal();setStatus('请填写基金代码和卖出日期','');return;}try{const {unitNav,accNav}=await fetchNetValueOnDate(c,d);if(sellKeyNow()!==key)return;sellPrice.value=unitNav;sellUnit=unitNav;sellAcc=accNav;g.classList.add('highlight');setTimeout(()=>g.classList.remove('highlight'),2500);setStatus(`✅ ${d} 单位净值 ${unitNav}，累计净值 ${accNav}`,'success');calculate();saveLocal();updateDiv();}catch(err){if(sellKeyNow()!==key)return;clearSellNav();calculate();saveLocal();if(window._lastRealtime){const r=window._lastRealtime;currentSource=`腾讯财经 (实时) ${r.date} 净值 ${r.unitNav}（仅供参考）`;updateSourceLabel();setStatus(`⚠️ 目标日期 ${d} 无净值，以上为最新实时数据`,'warning');}else{setStatus(`❌ ${d} 无净值数据`,'error');currentSource='❌ 无可用数据源';updateSourceLabel();}}}
 function tryAutoFetchBuy(){clearTimeout(buyTimer);buyTimer=setTimeout(()=>{const c=code.value.trim(),d=buyDate.value;if(c&&d)autoFetchBuy();else if(!c)setStatus('请输入基金代码','warning');else setStatus('请选择买入日期','warning');},500);}
 function debounceSell(){clearTimeout(sellTimer);sellTimer=setTimeout(()=>{const c=code.value.trim(),d=sellDate.value;fetchSellPrice(c,d);},500);}
-function updateDiv(){if(buyUnit===null||buyAcc===null||sellUnit===null||sellAcc===null){divPrice.value='';return;}let div=Number(((sellAcc-buyAcc)-(sellUnit-buyUnit)).toFixed(4));div=Math.max(0,div);divPrice.value=div;if(div>0)setStatus(`✅ 分红净值已自动计算 (累计 ${div.toFixed(4)})`,'success');else setStatus('✅ 区间内无分红','success');calculate();}
+function updateDiv(){if(buyUnit===null||buyAcc===null||sellUnit===null||sellAcc===null){divPrice.value='';calculate();return;}let div=Number(((sellAcc-buyAcc)-(sellUnit-buyUnit)).toFixed(4));div=Math.max(0,div);divPrice.value=div;if(div>0)setStatus(`✅ 分红净值已自动计算 (累计 ${div.toFixed(4)})`,'success');else setStatus('✅ 区间内无分红','success');calculate();}
 
 // ========== 计算（含收益率） ==========
 function calculate(){const amt=parseFloat(amount.value)||0,b=parseFloat(bonus.value)||0;const bp=parseFloat(buyPrice.value)||0,sp=parseFloat(sellPrice.value)||0,dp=parseFloat(divPrice.value)||0;if(bp<=0||sp<=0){netProfit.textContent='—';netProfit.className='value empty';returnRate.textContent='—';returnRate.className='value empty';finalResult.textContent='—';delete finalResult.dataset.truth;finalResult.className='value zero';if(window.pulseFinal)window.pulseFinal(NaN);return;}const net=(amt/bp)*(sp+dp)-amt,fin=net+(amt/1000)*b;const f=v=>isFinite(v)?v.toFixed(2):'—';const nv=f(net),fv=f(fin);netProfit.textContent=nv;netProfit.className='value'+(net>0?' positive':net<0?' negative':'');const rr=amt>0?((net/amt)*100):0;returnRate.textContent=amt>0?rr.toFixed(2)+'%':'—';returnRate.className='value'+(rr>0?' positive':rr<0?' negative':'');finalResult.dataset.truth=fv;finalResult.className='value'+(fin>0?' positive':fin<0?' negative':' zero');if(window.pulseFinal)window.pulseFinal(fin);else finalResult.textContent=fv;}
@@ -1402,8 +1412,16 @@ async function autoRegister(){
   const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const bStr=fmt(bd),sStr=fmt(sd);
   buyDate.value=bStr;sellDate.value=sStr;
+  // 源头联动：登记改动了买入/卖出日期时，旧净值立即作废（不阻塞复制），随后后台按新日期补取
+  const buyStale=syncBuySource(),sellStale=syncSellSource();
+  if(buyStale||sellStale){calculate();saveLocal();}
   // 点击时不查询净值（避免等待超时拖慢复制；输入代码时后台已自动补拉买入净值），直接保存并复制
   const r=saveCurrentRecord();
+  if(buyStale&&code.value.trim()&&buyDate.value){
+    const c0=code.value.trim(),d0=buyDate.value;
+    autoFetchBuy().then(()=>{if(r&&!r.buyPrice&&parseFloat(buyPrice.value)>0&&code.value.trim()===c0&&buyDate.value===d0&&historyRecords.includes(r)){r.buyPrice=buyPrice.value;recalcRecord(r);saveHistory();}});
+  }
+  if(sellStale)debounceSell();
   setStatus(`✅ 自动登记完成！买入 ${bStr}，卖出 ${sStr}`,'success');
   copyRecord(r);
   showAlert();
@@ -1434,21 +1452,40 @@ let nameCache={},searchTimer2=null;
 function fetchFundName(c){if(!c){nameDisplay.textContent='—';nameDisplay.className='fund-name';return;}if(nameCache[c]){nameDisplay.textContent=nameCache[c];nameDisplay.className='fund-name';return;}nameDisplay.textContent='⏳ 查询...';nameDisplay.className='fund-name loading';const cb='suggest_'+Date.now()+'_'+Math.random().toString(36).substr(2,4);const url=`https://fundsuggest.eastmoney.com/FundSearch/api/FundSearchAPI.ashx?m=1&key=${encodeURIComponent(c)}&callback=${cb}&_=${Date.now()}`;window[cb]=function(data){let name='未知基金';if(data?.Datas){const found=data.Datas.find(d=>String(d.CODE)===c);if(found)name=found.NAME||found.SHORTNAME||'未知基金';}nameCache[c]=name;nameDisplay.textContent=name;nameDisplay.className='fund-name'+(name==='未知基金'?' error':'');delete window[cb];};const s=document.createElement('script');s.src=url;s.onerror=function(){nameDisplay.textContent='❌ 查询失败';nameDisplay.className='fund-name error';delete window[cb];};document.head.appendChild(s);}
 
 // ========== 按钮事件 ==========
-code.addEventListener('input',function(){clearTimeout(searchTimer2);const v=this.value.trim();if(v.length<4){nameDisplay.textContent='—';nameDisplay.className='fund-name';return;}searchTimer2=setTimeout(()=>fetchFundName(v),500);tryAutoFetchBuy();debounceSell();});
+code.addEventListener('input',function(){clearTimeout(searchTimer2);const v=this.value.trim();const staleB=syncBuySource(),staleS=syncSellSource();if(staleB||staleS){calculate();saveLocal();}if(v.length<4){nameDisplay.textContent='—';nameDisplay.className='fund-name';return;}searchTimer2=setTimeout(()=>fetchFundName(v),500);tryAutoFetchBuy();debounceSell();});
 code.addEventListener('blur',function(){const v=this.value.trim();if(v.length>=4&&!nameCache[v])fetchFundName(v);});
 
 $('resetBtn').addEventListener('click',resetInputs);
 
-$('fetchLatest').addEventListener('click',async function(){const c=code.value.trim();if(!c){setStatus('❌ 请输入基金代码','error');return;}sellDate.value=new Date().toISOString().slice(0,10);this.disabled=true;$('fetchHistory').disabled=true;try{await fetchSellPrice(c,sellDate.value);}finally{this.disabled=false;$('fetchHistory').disabled=false;}});
+$('fetchLatest').addEventListener('click',async function(){
+  const c=code.value.trim();
+  if(!c){setStatus('❌ 请输入基金代码','error');return;}
+  sellDate.value=new Date().toISOString().slice(0,10);
+  if(syncSellSource()){calculate();saveLocal();}
+  this.disabled=true;$('fetchHistory').disabled=true;
+  try{
+    await fetchSellPrice(c,sellDate.value);
+    const sp=parseFloat(sellPrice.value);
+    const sellMsg=statusMsg.textContent,sellCls=statusMsg.className;
+    // 顺带按当前买入日期核对/刷新买入净值（仅当有买入日期时；为空不擅自改动手填值）
+    if(buyDate.value){
+      await autoFetchBuy();
+      const bp=parseFloat(buyPrice.value);
+      if(sp>0&&bp>0)setStatus(`✅ 买入 ${buyDate.value} 净值 ${bp}；卖出 ${sellDate.value} 净值 ${sp}`,'success');
+      else if(sp>0&&!(bp>0))setStatus(`⚠️ 卖出 ${sellDate.value} 净值 ${sp}；买入日 ${buyDate.value} 未取到净值，买入净值已清空`,'warning');
+      else{statusMsg.textContent=sellMsg;statusMsg.className=sellCls;} // 卖出未取到：保留卖出侧原提示
+    }
+  }finally{this.disabled=false;$('fetchHistory').disabled=false;}
+});
 
-$('fetchHistory').addEventListener('click',async function(){const c=code.value.trim();if(!c){setStatus('❌ 请输入基金代码','error');return;}const d=buyDate.value;if(!d){setStatus('❌ 请选择买入日期','error');return;}const latest=$('fetchLatest'),history=this;latest.disabled=true;history.disabled=true;const tid=setTimeout(()=>{latest.disabled=false;history.disabled=false;},10000);setStatus(`⏳ 获取 ${d} 净值...`);try{const {unitNav,accNav}=await fetchNetValueOnDate(c,d);buyPrice.value=unitNav;buyUnit=unitNav;buyAcc=accNav;const g=$('buyGroup');g.classList.add('highlight');setTimeout(()=>g.classList.remove('highlight'),2500);setStatus(`✅ ${d} 单位净值 ${unitNav}，累计净值 ${accNav}`,'success');calculate();saveLocal();updateDiv();}catch(err){buyPrice.value='';$('buyGroup').classList.remove('highlight');buyUnit=buyAcc=null;calculate();saveLocal();if(window._lastRealtime){const r=window._lastRealtime;currentSource=`腾讯财经 (实时) ${r.date} 净值 ${r.unitNav}（仅供参考）`;updateSourceLabel();setStatus(`⚠️ 目标日期 ${d} 无净值，以上为最新实时数据`,'warning');}else{setStatus(`❌ ${d} 无净值数据`,'error');currentSource='❌ 无可用数据源';updateSourceLabel();}}finally{latest.disabled=false;history.disabled=false;clearTimeout(tid);}});
+$('fetchHistory').addEventListener('click',async function(){const c=code.value.trim();if(!c){setStatus('❌ 请输入基金代码','error');return;}const d=buyDate.value;if(!d){setStatus('❌ 请选择买入日期','error');return;}const latest=$('fetchLatest'),history=this;latest.disabled=true;history.disabled=true;const tid=setTimeout(()=>{latest.disabled=false;history.disabled=false;},10000);setStatus(`⏳ 获取 ${d} 净值...`);const key=c+'|'+d;buyNavKey=key;try{const {unitNav,accNav}=await fetchNetValueOnDate(c,d);if(buyKeyNow()!==key)return;buyPrice.value=unitNav;buyUnit=unitNav;buyAcc=accNav;const g=$('buyGroup');g.classList.add('highlight');setTimeout(()=>g.classList.remove('highlight'),2500);setStatus(`✅ ${d} 单位净值 ${unitNav}，累计净值 ${accNav}`,'success');calculate();saveLocal();updateDiv();}catch(err){if(buyKeyNow()!==key)return;clearBuyNav();calculate();saveLocal();if(window._lastRealtime){const r=window._lastRealtime;currentSource=`腾讯财经 (实时) ${r.date} 净值 ${r.unitNav}（仅供参考）`;updateSourceLabel();setStatus(`⚠️ 目标日期 ${d} 无净值，以上为最新实时数据`,'warning');}else{setStatus(`❌ ${d} 无净值数据`,'error');currentSource='❌ 无可用数据源';updateSourceLabel();}}finally{latest.disabled=false;history.disabled=false;clearTimeout(tid);}});
 
 ['amount','bonus','buyPrice','sellPrice','divPrice'].forEach(id=>{$(id).addEventListener('input',function(){calculate();saveLocal();});});
 target.addEventListener('input',saveLocal);
-buyDate.addEventListener('change',function(){calculate();saveLocal();tryAutoFetchBuy();if(calcSellDate())debounceSell();});
-buyDate.addEventListener('input',function(){calculate();saveLocal();});
-sellDate.addEventListener('change',function(){calculate();saveLocal();debounceSell();});
-sellDate.addEventListener('input',function(){calculate();saveLocal();});
+buyDate.addEventListener('change',function(){syncBuySource();calculate();saveLocal();tryAutoFetchBuy();if(calcSellDate())debounceSell();});
+buyDate.addEventListener('input',function(){syncBuySource();calculate();saveLocal();});
+sellDate.addEventListener('change',function(){syncSellSource();calculate();saveLocal();debounceSell();});
+sellDate.addEventListener('input',function(){syncSellSource();calculate();saveLocal();});
 // 免手续费天数 → 动态计算卖出日期（买入日 + N天，遇节假日顺延至下一交易日）
 feeFreeDays.addEventListener('change',function(){if(feeFreeDays.value==='custom'){feeFreeCustom.style.display='';feeFreeCustom.focus();}else{feeFreeCustom.style.display='none';}if(calcSellDate()){debounceSell();setStatus('✅ 已按免手续费 '+getFeeFreeDays()+' 天计算，卖出日期：'+sellDate.value,'success');}});
 feeFreeCustom.addEventListener('input',function(){if(feeFreeDays.value==='custom'&&calcSellDate())debounceSell();});
