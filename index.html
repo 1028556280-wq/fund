@@ -148,6 +148,18 @@ body::after{
 .status-msg.error{color:var(--r)}
 .status-msg.warning{color:#d98300}
 .net-group.highlight{border-color:var(--gr);background:#e9f7ee;box-shadow:0 0 0 4px rgba(22,163,74,.12)}
+/* ===== 买入/卖出日期并排（去日历图标 + 放大日期字号） ===== */
+.date-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:6px}
+.date-row .input-group{margin-bottom:0;min-width:0;padding:0 10px 0 12px}
+.date-row .input-group.m-align>label{width:auto;flex:0 0 auto;font-size:11px;font-weight:600;color:#7a8496;margin-right:6px;letter-spacing:0;white-space:nowrap;line-height:1}
+.date-row input[type=date]{flex:1;min-width:0;text-align:left;padding:9px 0 9px 1px;font-size:15px;font-weight:800;color:var(--txt);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.date-row input[type=date]::-webkit-calendar-picker-indicator{display:none!important}
+/* ===== 三净值同行：竖小卡（标签上、数值下，底色统一） ===== */
+.net-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}
+.net-row .net-group{flex-direction:column;align-items:center;justify-content:center;gap:0;width:auto;padding:7px 6px 8px;margin-bottom:0}
+.net-row .net-group label{width:auto;font-size:11px;font-weight:600;color:#5a6e8a;letter-spacing:0;line-height:1.35;text-align:center;white-space:nowrap}
+.net-row .net-group input{flex:0 0 auto;width:100%;min-width:0;text-align:center;padding:2px 0 0;font-size:18px;font-weight:800;line-height:1.25;color:var(--txt)}
+.net-row .net-group input[readonly]{color:#7a8496}
 /* 结果区：卡片化 + 层级强化 */
 .result-area{margin-top:10px;background:linear-gradient(180deg,#fbfdff,#f3f8ff);border-radius:var(--r2);padding:10px 14px;border:1.5px solid var(--bdr);display:flex;flex-direction:column;gap:4px;box-shadow:var(--s1)}
 .result-item{display:flex;justify-content:space-between;align-items:center;padding:2px 0}
@@ -367,12 +379,27 @@ body::after{
   .backup-row{margin-top:4px;gap:5px}
   .backup-row button{font-size:10px;padding:8px 2px}
   .hint{font-size:8px;margin-top:4px}
+  .date-row{gap:6px;margin-bottom:4px}
+  .date-row .input-group{padding:0 8px 0 10px}
+  .date-row .input-group.m-align>label{font-size:10.5px;margin-right:5px;letter-spacing:0}
+  .date-row input[type=date]{font-size:15px}
+  .net-row{gap:5px;margin-bottom:4px}
+  .net-row .net-group{padding:4px 4px 5px;border-radius:10px}
+  .net-row .net-group label{font-size:10px}
+  .net-row .net-group input{font-size:15px;padding-top:1px}
 }
 @media(max-width:440px){
   body{padding:8px 8px 0}.container{padding:10px 8px 12px;border-radius:20px}.header h1{font-size:14px}.header .brand{font-size:8px}.header .dev-credit{font-size:9px}.tutorial-btn{width:24px;height:24px;font-size:12px}.alert-bar{font-size:12px;min-height:20px}.section-title{font-size:9px;margin-bottom:3px;padding-bottom:2px}.input-group,.radio-group{padding:0 6px 0 8px;border-radius:10px;margin-bottom:3px}.net-group{padding:0 6px 0 8px;border-radius:8px;margin-bottom:2px}.input-group label,.net-group label{font-size:11px;width:60px}.input-group input,.net-group input{font-size:13px;padding:9px 2px 9px 4px}.net-group input{padding:7px 2px 7px 4px}.input-group .fund-code{flex:0 0 66px;min-width:50px}.input-group .fund-name{font-size:11px}.radio-group{padding:3px;gap:3px;margin-bottom:3px}.radio-option{font-size:11px}.radio-option .seg-txt{padding:6px 0}.auto-row{margin-bottom:3px}.auto-row .btn-auto,.auto-row .btn-reset{font-size:11px;padding:7px 12px;min-width:50px;border-radius:10px}.btn-group{margin:4px 0 6px;gap:4px}.btn-fetch{font-size:11px;padding:9px 2px;border-radius:10px}.status-msg{font-size:10px;min-height:14px;margin-bottom:4px}.result-area{padding:5px 8px 5px;margin-top:6px;border-radius:12px}.result-item .value{font-size:13px;min-width:50px;line-height:20px;padding:0 8px}.final-row .value{font-size:18px;min-width:64px;line-height:30px;padding:0 10px}.final-row .label{font-size:12px}.save-section{margin-top:6px;gap:4px}.btn-save,.btn-view{font-size:11px;padding:9px 2px;flex:1 1 45%;min-width:60px}.history-count{font-size:10px;padding:3px 10px}.hint{font-size:9px;margin-top:4px}.modal{padding:16px 12px;max-height:78vh}.modal-body table{font-size:10px}.modal-body th,.modal-body td{padding:5px 3px}.col-toggle{font-size:9px;padding:2px 7px}.filter-section label{font-size:10px}.filter-section select,.filter-section input{font-size:10px;padding:3px 5px}.edit-group label{width:60px;font-size:10px}.edit-group input,.edit-group select{font-size:11px;padding:5px 6px}.quick-filter .qf-btn,.sort-control .qf-btn,.hist-bar .qf-btn{font-size:10px;padding:3px 9px}.hist-bar .trade-tag{padding:3px 9px;font-size:10px}.adv-panel{padding:6px 8px}.source-selector{gap:4px;padding:3px 5px}.source-selector .radio-label{font-size:10px}.source-status{font-size:9px}.stats-group label{font-size:10px}.stats-group select{font-size:10px}.stats-table{font-size:9px}
 }
 @media(max-width:380px){
   .input-group label,.net-group label{width:50px;font-size:10px}.input-group input,.net-group input{font-size:12px}.input-group .fund-code{flex:0 0 56px;min-width:44px}.final-row .value{font-size:16px;min-width:58px;line-height:26px;padding:0 8px}.header h1{font-size:13px}.btn-save,.btn-view{font-size:10px;padding:7px 2px}.modal-body table{font-size:9px}.radio-group{gap:3px;padding:2px}.radio-option{font-size:10px}.radio-option .seg-txt{padding:5px 0}.auto-row .btn-auto,.auto-row .btn-reset{font-size:10px;padding:6px 8px;min-width:44px}.edit-group label{width:50px;font-size:10px}.edit-group input,.edit-group select{font-size:11px}.quick-filter .qf-btn,.sort-control .qf-btn,.hist-bar .qf-btn{font-size:10px;padding:2px 6px}.hist-bar .qf-btn.icon{padding:4px 7px}.hist-bar .trade-tag{padding:2px 8px;font-size:10px}.alert-bar{font-size:11px;min-height:18px}.tutorial-btn{width:24px;height:24px;font-size:13px}.source-selector{gap:4px;padding:2px 4px}.source-selector .radio-label{font-size:10px}.source-status{font-size:9px}.stats-group label{font-size:10px}.stats-table{font-size:9px}
+}
+/* 窄屏：日期竖卡（标签在上、日期在下） */
+@media(max-width:360px){
+  .date-row{gap:5px}
+  .date-row .input-group{flex-direction:column;align-items:flex-start;padding:4px 8px 5px}
+  .date-row .input-group.m-align>label{font-size:10px;margin-right:0;line-height:1.3;letter-spacing:0}
+  .date-row input[type=date]{width:100%;padding:0;font-size:16px;text-align:left}
 }
 /* ===== 入场动效：一次性编排，尊重 reduced-motion ===== */
 @media (prefers-reduced-motion: no-preference){
@@ -450,19 +477,21 @@ body::after{
     </div>
     <div class="auto-btns"><button class="btn-auto" id="autoBtn">📋 自动登记</button><button class="btn-reset" id="resetBtn">🔄 重置</button></div>
   </div>
-  <div class="input-group m-align"><label>买入日期</label><input type="date" id="buyDate"></div>
+  <div class="date-row">
+    <div class="input-group m-align"><label>买入日期</label><input type="date" id="buyDate"></div>
+    <div class="input-group m-align"><label>卖出日期</label><input type="date" id="sellDate"></div>
+  </div>
   <div class="input-group m-align"><label>免手续费</label><select id="feeFreeDays"><option value="7" selected>7天（默认）</option><option value="30">30天</option><option value="custom">自定义</option></select><input type="number" id="feeFreeCustom" class="fee-custom" min="1" step="1" placeholder="天数" style="display:none"></div>
-  <div class="input-group m-align"><label>卖出日期</label><input type="date" id="sellDate"></div>
   <div class="btn-group"><button class="btn-fetch history" id="fetchHistory">📅 历史净值 → 买入</button><button class="btn-fetch latest" id="fetchLatest">📥 最新净值 → 卖出</button></div>
   <div id="statusMsg" class="status-msg"></div>
   <div class="source-selector">
     <span class="source-status">📡 当前数据源：<span class="source-name" id="sourceLabel">自动选择中…</span></span>
   </div>
-  <div class="m-row">
+  <div class="net-row">
     <div class="net-group" id="buyGroup"><label>买入净值</label><input type="number" id="buyPrice" step="any"></div>
     <div class="net-group" id="sellGroup"><label>卖出净值</label><input type="number" id="sellPrice" step="any"></div>
+    <div class="net-group"><label>分红净值</label><input type="number" id="divPrice" step="any" readonly style="color:#7a8496;cursor:not-allowed"></div>
   </div>
-  <div class="net-group m-align"><label>分红净值</label><input type="number" id="divPrice" step="any" readonly style="color:#555;background:#f0f2f5;cursor:not-allowed"></div>
   <div class="result-area">
     <div class="result-item"><span class="label">📌 净收益（不含红包）</span><span class="value" id="netProfit">—</span></div>
     <div class="result-item"><span class="label">📈 收益率</span><span class="value" id="returnRate">—</span></div>
