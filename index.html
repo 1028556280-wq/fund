@@ -1162,6 +1162,12 @@ function copyRecord(record){if(!record){setStatus('⚠️ 无有效记录可复�
 function fallbackCopy(text){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');setStatus('✅ 记录已复制到剪贴板','success');}catch(e){setStatus('❌ 复制失败','error');}document.body.removeChild(ta);}
 
 // ========== 更新记录 ==========
+// 按当前记录的字段重算净收益/收益率/结算（纯本地公式，与 calculate() 一致）
+function recalcRecord(r){
+  const amt=parseFloat(r.amount)||0,bonusRate=parseFloat(r.bonusRate)||0,bp=parseFloat(r.buyPrice)||0,sp=parseFloat(r.sellPrice)||0,dp=parseFloat(r.dividendPrice)||0;
+  if(bp>0&&sp>0){const np=(amt/bp)*(sp+dp)-amt;r.netProfit=np.toFixed(2);r.returnRate=amt>0?((np/amt)*100).toFixed(2):'—';r.finalResult=(np+(amt/1000)*bonusRate).toFixed(2);}
+  else{r.netProfit='—';r.returnRate='—';r.finalResult='—';}
+}
 // 刷新单条记录的净值与结算值（无副作用：不落盘、不重绘、不提示）
 async function refreshRecordData(r){
   const {fundCode,buyDate:bDate,sellDate:sDate}=r;
@@ -1172,9 +1178,7 @@ async function refreshRecordData(r){
   const before=[r.buyPrice,r.sellPrice,r.dividendPrice,r.netProfit,r.returnRate,r.finalResult].join('|');
   const div=Math.max(0,Number(((s.accNav-b.accNav)-(s.unitNav-b.unitNav)).toFixed(4)));
   r.buyPrice=b.unitNav;r.sellPrice=s.unitNav;r.dividendPrice=div;
-  const amt=parseFloat(r.amount)||0,bonusRate=parseFloat(r.bonusRate)||0,bp=parseFloat(r.buyPrice)||0,sp=parseFloat(r.sellPrice)||0,dp=parseFloat(r.dividendPrice)||0;
-  if(bp>0&&sp>0){const np=(amt/bp)*(sp+dp)-amt;r.netProfit=np.toFixed(2);r.returnRate=amt>0?((np/amt)*100).toFixed(2):'—';r.finalResult=(np+(amt/1000)*bonusRate).toFixed(2);}
-  else{r.netProfit='—';r.returnRate='—';r.finalResult='—';}
+  recalcRecord(r);
   return before!==[r.buyPrice,r.sellPrice,r.dividendPrice,r.netProfit,r.returnRate,r.finalResult].join('|');
 }
 async function updateRecord(i){const r=historyRecords[i];if(!r)return;if(!r.fundCode||!r.buyDate||!r.sellDate){alert('缺少基金代码、买入日期或卖出日期');return;}try{await refreshRecordData(r);saveHistory();if($('historyModal').classList.contains('active'))renderHistory();setStatus('✅ 记录已更新','success');copyRecord(r);showAlert();}catch(e){alert('更新失败：'+e.message);}}
@@ -1512,7 +1516,18 @@ async function syncWatchlist(){
     .filter(r=>r.fundCode&&r.sellDate>=today&&(!r.sellPrice||r.sellPrice==='—'||String(r.sellPrice).trim()===''))
     .map(r=>({fundCode:r.fundCode,fundName:r.fundName||'',buyDate:r.buyDate||'',sellDate:r.sellDate,tradeType:r.tradeType||'',amount:r.amount||'',bonusRate:r.bonusRate||'',buyPrice:r.buyPrice||'',dividendPrice:r.dividendPrice||'',tradeTarget:r.tradeTarget||''}));
   try{
-    await fetch(NOTIFY_ENDPOINT+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_key:key,items})});
+    const res=await fetch(NOTIFY_ENDPOINT+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_key:key,items})});
+    let d=null;try{d=await res.json();}catch(e){}
+    // 云端用天天基金买入日净值校核了买入净值：有修正则同步回本地并提示（防止错值回灌）
+    if(d&&d.ok&&Array.isArray(d.fixes)&&d.fixes.length){
+      let changed=false;
+      d.fixes.forEach(f=>{
+        const r=historyRecords.find(x=>recId(x)===f.recId);
+        if(r&&String(r.buyPrice||'')!==String(f.to)){r.buyPrice=String(f.to);recalcRecord(r);changed=true;}
+      });
+      if(changed){saveHistory();if($('historyModal').classList.contains('active'))renderHistory();}
+      setStatus('⚠️ 已自动更正买入净值：'+d.fixes.map(f=>f.fundCode+' '+(f.from||'空')+'→'+f.to).join('；'),'warning');
+    }
   }catch(e){/* 静默失败，绝不影响计算器本身 */}
 }
 
@@ -1545,7 +1560,7 @@ async function pullCloud(replace){
     const cloud=d.watchlist.map(x=>({fundCode:String(x.fund_code||''),fundName:String(x.fund_name||''),buyDate:String(x.buy_date||''),sellDate:String(x.sell_date||''),tradeType:String(x.trade_type||''),amount:String(x.amount||''),bonusRate:String(x.bonus_rate||''),buyPrice:String(x.buy_price||''),dividendPrice:String(x.dividend_price||''),tradeTarget:String(x.trade_target||''),sellPrice:'',netProfit:'—',returnRate:'—',finalResult:'—',timestamp:''})).filter(x=>/^\d{6}$/.test(x.fundCode)&&/^\d{4}-\d{2}-\d{2}$/.test(x.sellDate));
     let changed=false;
     const lIds=new Set(historyRecords.map(recId));
-    cloud.forEach(r=>{const id=recId(r);if(!lIds.has(id)){historyRecords.push(r);lIds.add(id);changed=true;}else{const ex=historyRecords.find(x=>recId(x)===id);if(ex&&r.fundName&&!ex.fundName){ex.fundName=r.fundName;changed=true;}}});
+    cloud.forEach(r=>{const id=recId(r);if(!lIds.has(id)){historyRecords.push(r);lIds.add(id);changed=true;}else{const ex=historyRecords.find(x=>recId(x)===id);if(ex&&r.fundName&&!ex.fundName){ex.fundName=r.fundName;changed=true;}if(ex&&r.buyPrice&&parseFloat(r.buyPrice)>0&&Math.abs(parseFloat(r.buyPrice)-(parseFloat(ex.buyPrice)||0))>1e-9){ex.buyPrice=r.buyPrice;recalcRecord(ex);changed=true;}}});
     if(changed){saveHistory();if($('historyModal').classList.contains('active'))renderHistory();showAlert();}
   }
   return true;
