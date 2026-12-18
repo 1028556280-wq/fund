@@ -491,7 +491,7 @@ body::after{
   <div id="alertBar" class="alert-bar no-alert" role="button" tabindex="-1">📋 今日无应结算 · 改日期或代码自动取净值</div>
   <div class="section-title">📋 参数设置<button class="follow-open-btn" id="followOpenBtn">⭐ 我的关注 <span class="fob-count" id="followCount">0</span></button></div>
   <div class="m-row row-amount-type">
-    <div class="input-group"><label>金额(元)</label><input type="number" id="amount" step="any"></div>
+    <div class="input-group"><label>金额(元)</label><input type="number" id="amount" step="any" autocomplete="off"><div class="ac-menu" id="acAmount" role="listbox" hidden></div></div>
     <div class="radio-group" id="tradeGroup">
       <label class="radio-option"><input type="radio" name="tradeType" value="收包" checked><span class="seg-txt">收包</span></label>
       <label class="radio-option"><input type="radio" name="tradeType" value="卖包"><span class="seg-txt">卖包</span></label>
@@ -2063,6 +2063,63 @@ function setupAutocomplete(input,menuId,kind){
   return cfg;
 }
 
+// ========== 金额输入：数字补零候选（千/万/十万/百，最多六位）==========
+function amountCandidates(raw){
+  var s=String(raw==null?'':raw).trim();
+  if(!s) return [];
+  var digits=s.replace(/[^\d]/g,'').replace(/^0+/,''); // 去小数/逗号/前导零，按整数处理
+  if(!digits) return [];
+  var targets=[4,5,6,3]; // 千、万、十万、百 = 补零后的总位数；顺序按用户确认
+  var out=[],seen={};
+  for(var i=0;i<targets.length;i++){
+    var t=targets[i];
+    if(digits.length>=t) continue;              // 只补零、不缩短
+    var v=digits+new Array(t-digits.length+1).join('0');
+    if(v.length>6) continue;                    // 不超过六位数
+    if(!seen[v]){seen[v]=1;out.push(v);}
+  }
+  return out;
+}
+function setupAmountAutocomplete(input,menuId){
+  var menu=$(menuId);if(!menu||!input)return;
+  var host=input.closest('.input-group,.net-group');if(!host)return;
+  host.classList.add('ac-host');
+  var cfg={input:input,menu:menu,host:host,row:host.closest('.m-row'),items:[],active:-1,blurTimer:null,selecting:false};
+  input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');
+  function close(){menu.hidden=true;host.classList.remove('ac-open');if(cfg.row&&!cfg.row.querySelector('.ac-host.ac-open'))cfg.row.classList.remove('ac-row-open');cfg.items=[];cfg.active=-1;input.setAttribute('aria-expanded','false');}
+  function pick(v){cfg.selecting=true;try{input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));}finally{cfg.selecting=false;close();}}
+  function render(){
+    if(cfg.selecting)return;
+    var list=amountCandidates(input.value);
+    cfg.items=list;cfg.active=-1;menu.textContent='';
+    if(!list.length){close();return;}
+    list.forEach(function(v,idx){
+      var btn=document.createElement('button');btn.type='button';btn.className='ac-item';btn.dataset.idx=String(idx);btn.setAttribute('role','option');
+      var vEl=document.createElement('span');vEl.className='ac-val';vEl.textContent=v;
+      var sub=document.createElement('span');sub.className='ac-sub';sub.textContent='元';
+      btn.append(vEl,sub);
+      btn.addEventListener('click',function(e){e.preventDefault();pick(v);});
+      menu.append(btn);
+    });
+    menu.hidden=false;host.classList.add('ac-open');if(cfg.row)cfg.row.classList.add('ac-row-open');input.setAttribute('aria-expanded','true');
+  }
+  function paint(){menu.querySelectorAll('.ac-item').forEach(function(el,i){el.classList.toggle('active',i===cfg.active);});var cur=menu.querySelector('.ac-item.active');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest'});}
+  input.addEventListener('focus',function(){clearTimeout(cfg.blurTimer);render();});
+  input.addEventListener('click',function(){clearTimeout(cfg.blurTimer);if(menu.hidden)render();});
+  input.addEventListener('input',function(){if(cfg.selecting)return;render();});
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){if(!menu.hidden){e.preventDefault();close();}return;}
+    if(menu.hidden||!cfg.items.length)return;
+    if(e.key==='ArrowDown'){e.preventDefault();cfg.active=(cfg.active+1)%cfg.items.length;paint();}
+    else if(e.key==='ArrowUp'){e.preventDefault();cfg.active=cfg.active<=0?cfg.items.length-1:cfg.active-1;paint();}
+    else if(e.key==='Enter'){if(cfg.active>=0){e.preventDefault();pick(cfg.items[cfg.active]);}}
+    else if(e.key==='Tab'){close();}
+  });
+  input.addEventListener('blur',function(){clearTimeout(cfg.blurTimer);cfg.blurTimer=setTimeout(function(){if(document.activeElement!==input)close();},220);});
+  menu.addEventListener('pointerdown',function(){clearTimeout(cfg.blurTimer);});
+  document.addEventListener('pointerdown',function(e){if(!host.contains(e.target))close();},true);
+}
+
 // ========== 历史详情：收起后 1.5 秒内再点 → 关闭并回填首页 ==========
 let lastBackfill=null,backfillToastTimer=null,backfillFlashTimer=null;
 function snapshotHomeForm(){
@@ -2137,6 +2194,7 @@ function undoBackfill(){
 $('backfillUndo').addEventListener('click',undoBackfill);
 
 loadInputHistory();
+setupAmountAutocomplete(amount,'acAmount');
 setupAutocomplete(bonus,'acBonus','bonus');
 setupAutocomplete(target,'acTarget','target');
 setupAutocomplete(code,'acCode','code');
