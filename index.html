@@ -80,8 +80,10 @@ body::after{
 .tutorial-btn:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 8px 20px rgba(47,111,237,.45)}
 .tutorial-btn:active{transform:scale(.92)}
 .alert-bar{text-align:center;font-size:13px;font-weight:700;padding:6px 10px;margin-bottom:10px;border-radius:var(--r1);background:transparent;color:#c0392b;min-height:26px;transition:all var(--dur)}
-.alert-bar.has-alert{background:#fdeceb;border:1px solid #f6c9c4;color:var(--r);box-shadow:var(--s1)}
-.alert-bar.no-alert{background:transparent;border:none;color:var(--gray);font-weight:500;font-size:11px}
+.alert-bar.has-alert{background:#fdeceb;border:1px solid #f6c9c4;color:var(--r);box-shadow:var(--s1);cursor:pointer;user-select:none;touch-action:manipulation}
+.alert-bar.has-alert:hover{background:#fbe3e0;box-shadow:0 4px 12px rgba(225,72,59,.16)}
+.alert-bar.has-alert:active{transform:scale(.985)}
+.alert-bar.no-alert{background:transparent;border:none;color:var(--gray);font-weight:500;font-size:11px;cursor:default}
 .section-title{position:relative;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--p);margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed var(--bdr);display:flex;align-items:center;gap:6px}
 .section-title::before{content:"";width:4px;height:12px;border-radius:2px;background:linear-gradient(180deg,var(--p),var(--accent));display:inline-block}
 /* 关注基金按钮：绝对定位在「参数设置」标题行右侧，不占文档流、不增加页面高度 */
@@ -234,6 +236,11 @@ body::after{
 .drop-menu button.sep{margin-top:3px;border-radius:0 0 8px 8px;border-top:1px solid var(--bdr);color:var(--gray);font-weight:600}
 .adv-panel{display:none;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin:0 0 9px;padding:8px 10px;background:#f5f8fd;border:1px solid #e3ebf7;border-radius:10px;padding-bottom:8px}
 .adv-panel.open{display:flex}
+.today-focus-bar{display:none;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;padding:7px 10px;border:1px solid #f0c98a;background:#fff5e5;border-radius:10px;font-size:11px;font-weight:800;color:#9a5408;line-height:1.4}
+.today-focus-bar.show{display:flex}
+.today-focus-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-focus-bar button{flex:none;border:1px solid #e6bb7e;background:#fff;color:#9a5408;font-size:11px;font-weight:800;padding:4px 10px;border-radius:14px;cursor:pointer;font-family:var(--font);white-space:nowrap}
+.today-focus-bar button:active{background:#ffefd6}
 .only-sm{display:none}
 @media (max-width:330px){.hist-bar{flex-wrap:wrap;row-gap:5px}.hist-bar .tools{margin-left:0}}
 @media (max-width:640px){.hide-sm{display:none}.only-sm{display:inline}}
@@ -247,9 +254,14 @@ body::after{
 .trade-tag.active{background:var(--p);color:#fff;border-color:var(--p)}
 .rec-total{font-size:12px;color:#3a4a63;font-weight:700;padding:2px 2px 8px}
 .rec-list{display:flex;flex-direction:column;gap:6px}
-.rec-card{border:1px solid var(--bdr);border-radius:10px;padding:8px 10px;cursor:pointer;transition:border-color var(--dur)}
+.rec-card{border:1px solid var(--bdr);border-radius:10px;padding:8px 10px;cursor:pointer;transition:border-color var(--dur);touch-action:manipulation}
 .rec-card:hover{border-color:#b9c6db}
 .rec-card.open{border-color:var(--p)}
+.rec-card.today-due{border-color:#e8890c;background:#fffaf2;box-shadow:0 0 0 2px rgba(232,137,12,.16)}
+.rec-card.today-due .rec-date{color:#9a5408;background:#ffe9cc;border-radius:8px;padding:1px 3px;font-weight:800}
+.rec-card.collapse-armed{border-color:#e8890c;box-shadow:0 0 0 3px rgba(232,137,12,.24);background:#fff7e8}
+.rec-card.collapse-armed .rec-row::after{content:"再点一次回填到首页";grid-column:1/-1;font-size:10px;font-weight:700;color:#a85e00;text-align:center;background:#fff1dc;border-radius:7px;padding:3px 4px;margin-top:1px;animation:hintIn .16s ease-out}
+@keyframes hintIn{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
 .rec-row{display:grid;grid-template-columns:24px minmax(0,1fr) 46px 36px 54px;gap:5px;align-items:center}
 .rec-badge{font-size:11px;line-height:18px;text-align:center;border-radius:9px;font-weight:700;user-select:none}
 .rec-badge.b{background:#e6f1fb;color:#185fa5}
@@ -310,6 +322,27 @@ body::after{
 .edit-group input[readonly]{background:#f0f2f5;color:#666;cursor:not-allowed}
 .edit-group .radio-inline{display:flex;gap:14px;align-items:center}
 .edit-group .radio-inline label{width:auto;display:flex;align-items:center;gap:5px;font-weight:400;font-size:12px}
+/* ===== 输入历史自动补全（本机 localStorage，移动端点选） ===== */
+.ac-host{position:relative}
+.ac-host.ac-open{z-index:90}
+.m-row.ac-row-open{position:relative;z-index:95}
+.ac-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:96;background:#fff;border:1px solid #d9e1ec;border-radius:12px;box-shadow:0 12px 30px rgba(23,43,77,.18);padding:4px;max-height:min(232px,38vh);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ac-menu[hidden]{display:none}
+.ac-row{display:flex;align-items:center;gap:1px}
+.ac-item{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;border:none;background:transparent;border-radius:8px;padding:8px 8px;font-size:12px;font-weight:700;color:#24344d;cursor:pointer;font-family:var(--font);line-height:1.35;min-height:34px}
+.ac-item.active,.ac-item:hover{background:#eef3fb}
+.ac-item .ac-val{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+.ac-item .ac-sub{flex:none;font-size:10px;color:#8a9bb5;font-weight:600}
+.ac-item .ac-code{flex:none;font-weight:800;color:var(--p);font-variant-numeric:tabular-nums}
+.ac-item .ac-name{flex:1;min-width:0;font-weight:600;color:#5a6e8a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.ac-del{flex:none;width:30px;height:30px;border:none;background:transparent;border-radius:8px;color:#9aabc2;font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--font)}
+.ac-del:hover,.ac-del:active{background:#fdeceb;color:#c0392b}
+/* 回填后的高亮与撤销提示 */
+.backfill-flash{border-color:#e8890c!important;background:#fffaf2!important;box-shadow:0 0 0 4px rgba(232,137,12,.16)!important}
+.backfill-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(18px);z-index:1300;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:10px 10px 10px 14px;background:#10223f;color:#fff;border-radius:14px;box-shadow:0 12px 32px rgba(16,32,64,.35);font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.backfill-toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.backfill-toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.backfill-toast button{flex:none;border:none;background:#fff;color:#17325e;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--font)}
 .tutorial-content{font-size:13px;line-height:1.65;color:#2c3e50}
 .tutorial-content h4{margin-top:14px;margin-bottom:5px;color:var(--ink);font-size:14px}
 .tutorial-content h4:first-of-type{margin-top:0}
@@ -455,7 +488,7 @@ body::after{
     <div class="header-top"><span class="brand">⚡ 天天向上 · 专属</span><span class="dev-credit">开发者 —— 小小</span></div>
     <div class="title-wrapper"><h1>基金收益计算器</h1><button class="tutorial-btn" id="tutorialBtn">❓</button></div>
   </div>
-  <div id="alertBar" class="alert-bar no-alert">📋 今日无应结算 · 改日期或代码自动取净值</div>
+  <div id="alertBar" class="alert-bar no-alert" role="button" tabindex="-1">📋 今日无应结算 · 改日期或代码自动取净值</div>
   <div class="section-title">📋 参数设置<button class="follow-open-btn" id="followOpenBtn">⭐ 我的关注 <span class="fob-count" id="followCount">0</span></button></div>
   <div class="m-row row-amount-type">
     <div class="input-group"><label>金额(元)</label><input type="number" id="amount" step="any"></div>
@@ -465,10 +498,10 @@ body::after{
     </div>
   </div>
   <div class="m-row row-bonus-target">
-    <div class="input-group"><label>红包(千分)</label><input type="number" id="bonus" step="any"></div>
-    <div class="net-group"><label>交易对象</label><input type="text" id="target" inputmode="text" lang="zh-CN"></div>
+    <div class="input-group"><label>红包(千分)</label><input type="number" id="bonus" step="any" autocomplete="off"><div class="ac-menu" id="acBonus" role="listbox" hidden></div></div>
+    <div class="net-group"><label>交易对象</label><input type="text" id="target" inputmode="text" lang="zh-CN" autocomplete="off"><div class="ac-menu" id="acTarget" role="listbox" hidden></div></div>
   </div>
-  <div class="input-group m-align"><label>基金代码</label><input type="text" id="code" class="fund-code"><span id="nameDisplay" class="fund-name">—</span></div>
+  <div class="input-group m-align"><label>基金代码</label><input type="text" id="code" class="fund-code" autocomplete="off"><span id="nameDisplay" class="fund-name">—</span><div class="ac-menu" id="acCode" role="listbox" hidden></div></div>
   <div class="auto-row">
     <div class="notify-toggle" id="notifyToggle">
       <span class="nt-label">🔔 净值推送</span>
@@ -597,6 +630,7 @@ body::after{
         <button class="qf-btn icon" id="advBtn" title="更多筛选">⚙</button>
       </div>
     </div>
+    <div class="today-focus-bar" id="todayFocusBar" role="status"><span id="todayFocusText"></span><button id="todayFocusExit" type="button">返回全部</button></div>
     <div class="filter-section adv-panel" id="advPanel">
       <label>筛选字段：</label><select id="filterField"><option value="buyDate">买入日期</option><option value="sellDate">卖出日期</option></select>
       <label>方式：</label><select id="filterType"><option value="all">全部</option><option value="year">按年</option><option value="yearmonth">按年月</option><option value="date">具体日期</option></select>
@@ -667,6 +701,7 @@ body::after{
     <div class="modal-footer"><button class="btn-view" id="updateCloseBtn" style="flex:1;">我知道了</button></div>
   </div>
 </div>
+<div class="backfill-toast" id="backfillToast" role="status" aria-live="polite"><span id="backfillToastText">已从历史记录回填，请检查</span><button id="backfillUndo" type="button">↩ 撤销回填</button></div>
 <script>/* ===== 内置依赖：xlsx_lite（零依赖 Excel 导出，9KB） ===== */
 /*!
  * xlsx_lite.js — 零依赖 XLSX 生成器（约 9KB）
@@ -1020,7 +1055,7 @@ function earliestBuyForSell(sellStr){
   }
   return earliest;
 }
-const SK={history:'fund_history_records',tradeType:'trade_type_preference',cols:'fund_visible_columns',tutorial:'fund_tutorial_shown',source:'fund_preferred_source',cache:'fund_nav_cache'};
+const SK={history:'fund_history_records',tradeType:'trade_type_preference',cols:'fund_visible_columns',tutorial:'fund_tutorial_shown',source:'fund_preferred_source',cache:'fund_nav_cache',inputHistory:'fund_input_history'};
 // 东财F10(动态快源)需 Referer，file:// 页面无法提供，必须经代理获取。
 // 本地测试：先 `node fund-proxy-server.js`，保持运行，下面填 http://localhost:3000
 // 永久部署：把 fund-proxy-worker.js 部署到 Cloudflare Workers，下面改成你的 *.workers.dev 地址
@@ -1031,6 +1066,7 @@ const COLS=[{key:'index',label:'#'},{key:'timestamp',label:'时间'},{key:'trade
 let visibleCols={};COLS.forEach(c=>visibleCols[c.key]=true);
 try{const s=localStorage.getItem(SK.cols);if(s){const p=JSON.parse(s);COLS.forEach(c=>{if(p[c.key]!==undefined)visibleCols[c.key]=p[c.key];});}}catch(e){}
 let currentFilter={field:'buyDate',type:'all',year:'',month:'',date:'',tradeType:'all'},currentSort='sellDesc';
+let todayFocus=null; // 从「今日应结算」横幅进入时的原筛选/排序快照
 let historyRecords=[], buyUnit=null,buyAcc=null,sellUnit=null,sellAcc=null,currentSource='';
 // 净值归属 key（code|date）：用于前端源头联动，代码/日期变化时旧净值立即作废
 let buyNavKey='',sellNavKey='';
@@ -1157,7 +1193,7 @@ function pushWatchlist(authoritative){
   if(authoritative){syncWatchlist();return;}
   pullCloud(false).then(function(){syncWatchlist();});
 }
-function saveCurrentRecord(){const r=getCurrentRecord();historyRecords.push(r);saveHistory();setStatus(`✅ 已保存第 ${historyRecords.length} 条记录`,'success');showAlert();pushWatchlist();return r;}
+function saveCurrentRecord(){const r=getCurrentRecord();historyRecords.push(r);saveHistory();rememberFromRecord(r);setStatus(`✅ 已保存第 ${historyRecords.length} 条记录`,'success');showAlert();pushWatchlist();return r;}
 function deleteRecord(i){if(i<0||i>=historyRecords.length)return;if(!confirm(`确定删除第 ${i+1} 条吗？`))return;historyRecords.splice(i,1);saveHistory();if($('historyModal').classList.contains('active'))renderHistory();setStatus(`🗑️ 已删除，剩余 ${historyRecords.length} 条`,'warning');showAlert();pushWatchlist(true);}
 
 // ========== 复制 ==========
@@ -1268,7 +1304,7 @@ function editRecord(i){const r=historyRecords[i];if(!r)return;const form=$('edit
 <div class="edit-group"><label>结算</label><input type="text" id="eFinal" value="${r.finalResult||''}" readonly></div>
 `;$('editModal').dataset.editIndex=i;$('editModal').classList.add('active');document.body.style.overflow='hidden';}
 function closeEditModal(){$('editModal').classList.remove('active');document.body.style.overflow='';}
-function saveEditedRecord(){const i=parseInt($('editModal').dataset.editIndex);if(isNaN(i)||i<0||i>=historyRecords.length){alert('记录索引无效');return;}const r=historyRecords[i];const tradeType=document.querySelector('input[name="editTradeType"]:checked')?.value||'收包';const amount=$('eAmt').value,bonusRate=$('eBonus').value;const fundCode=$('eCode').value.trim(),fundName=$('eName').value.trim();const buyDate=$('eBuyDate').value,sellDate=$('eSellDate').value;const tradeTarget=$('eTarget').value.trim();if(!fundCode||!buyDate||!sellDate){alert('基金代码、买入日期、卖出日期不能为空');return;}r.tradeType=tradeType;r.amount=amount;r.bonusRate=bonusRate;r.fundCode=fundCode;r.fundName=fundName;r.buyDate=buyDate;r.sellDate=sellDate;r.tradeTarget=tradeTarget;r.dividendPrice=$('eDivPrice').value;saveHistory();closeEditModal();if($('historyModal').classList.contains('active'))renderHistory();setStatus('✅ 记录已更新','success');showAlert();pushWatchlist(true);}
+function saveEditedRecord(){const i=parseInt($('editModal').dataset.editIndex);if(isNaN(i)||i<0||i>=historyRecords.length){alert('记录索引无效');return;}const r=historyRecords[i];const tradeType=document.querySelector('input[name="editTradeType"]:checked')?.value||'收包';const amount=$('eAmt').value,bonusRate=$('eBonus').value;const fundCode=$('eCode').value.trim(),fundName=$('eName').value.trim();const buyDate=$('eBuyDate').value,sellDate=$('eSellDate').value;const tradeTarget=$('eTarget').value.trim();if(!fundCode||!buyDate||!sellDate){alert('基金代码、买入日期、卖出日期不能为空');return;}r.tradeType=tradeType;r.amount=amount;r.bonusRate=bonusRate;r.fundCode=fundCode;r.fundName=fundName;r.buyDate=buyDate;r.sellDate=sellDate;r.tradeTarget=tradeTarget;r.dividendPrice=$('eDivPrice').value;saveHistory();rememberFromRecord(r);closeEditModal();if($('historyModal').classList.contains('active'))renderHistory();setStatus('✅ 记录已更新','success');showAlert();pushWatchlist(true);}
 
 // ========== 续（继承参数自动登记） ==========
 function continueRecord(index){
@@ -1291,7 +1327,7 @@ function calcTotals(records){let net=0,fin=0,amt=0,bonusSum=0;records.forEach(r=
 function fmtTotal(n){if(n===0)return '0.0';if(Math.abs(n)>=10000)return n.toExponential(2);return n.toFixed(1);}
 
 // ========== 今日应结算 ==========
-function showAlert(){const today=todayStr(),count=historyRecords.filter(r=>r.sellDate===today).length;if(count>0){alertBar.textContent=`⚠️ 今日应结算 ${count} 单 (卖出日期为今日)`;alertBar.className='alert-bar has-alert';}else{alertBar.textContent='📋 今日无应结算 · 改日期或代码自动取净值';alertBar.className='alert-bar no-alert';}}
+function showAlert(){const today=todayStr(),count=historyRecords.filter(r=>r.sellDate===today).length;if(count>0){alertBar.textContent=`⚠️ 今日应结算 ${count} 单 (卖出日期为今日)`;alertBar.className='alert-bar has-alert';alertBar.tabIndex=0;alertBar.setAttribute('role','button');alertBar.title='点击查看今日应结算记录';alertBar.setAttribute('aria-label',`今日应结算 ${count} 单，点击查看历史记录`);}else{alertBar.textContent='📋 今日无应结算 · 改日期或代码自动取净值';alertBar.className='alert-bar no-alert';alertBar.tabIndex=-1;alertBar.setAttribute('role','status');alertBar.removeAttribute('title');alertBar.removeAttribute('aria-label');}}
 
 // ========== 快速筛选 ==========
 function applyQuickFilter(type){const keep=currentFilter.tradeType;if(type==='buy'){currentFilter={field:'buyDate',type:'date',date:todayStr(),year:'',month:'',tradeType:keep};}else if(type==='sell'){currentFilter={field:'sellDate',type:'date',date:todayStr(),year:'',month:'',tradeType:keep};}else if(type==='nextsell'){currentFilter={field:'sellDate',type:'date',date:nextTradingDayStr(),year:'',month:'',tradeType:keep};}else{currentFilter={field:'buyDate',type:'all',date:'',year:'',month:'',tradeType:keep};}syncFilterUI();renderHistory();}
@@ -1308,7 +1344,7 @@ function ymdLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(
 function todayStr(){return ymdLocal(new Date());}
 function nextTradingDayStr(){const d=new Date();d.setDate(d.getDate()+1);while(!isTradingDay(d))d.setDate(d.getDate()+1);return ymdLocal(d);}
 function sellDateLabel(sd){sd=(sd||'').slice(0,10);if(!sd)return '—';if(sd===todayStr())return '今日';if(sd===nextTradingDayStr())return '次日';return sd.slice(5);}
-function renderHistory(){const body=$('modalBody');let filtered=filterRecords(historyRecords);filtered.sort((a,b)=>{const da=a.sellDate||'',db=b.sellDate||'';if(da===''&&db==='')return 0;if(da==='')return 1;if(db==='')return -1;return currentSort==='sellAsc'?da.localeCompare(db):db.localeCompare(da);});const totals=calcTotals(filtered);if(!filtered.length){body.innerHTML='<div class="empty-msg">暂无记录</div>';return;}
+function renderHistory(){const body=$('modalBody');let filtered=filterRecords(historyRecords);filtered.sort((a,b)=>{const da=a.sellDate||'',db=b.sellDate||'';if(da===''&&db==='')return 0;if(da==='')return 1;if(db==='')return -1;return currentSort==='sellAsc'?da.localeCompare(db):db.localeCompare(da);});const totals=calcTotals(filtered);updateTodayFocusBar(filtered.length);if(!filtered.length){body.innerHTML='<div class="empty-msg">暂无记录</div>';return;}
 const netCls=recFinClass(totals.netSum),finCls=recFinClass(totals.finalSum);
 let html=`<div class="rec-total">共 ${filtered.length} 条 ｜ 净收益 <span class="${netCls}">${fmtSigned(totals.netSum)}</span> ｜ 结算 <span class="${finCls}">${fmtSigned(totals.finalSum)}</span><span id="batchProg"></span></div><div class="rec-list">`;
 filtered.forEach(r=>{const realIdx=historyRecords.indexOf(r);
@@ -1318,7 +1354,8 @@ const shortName=name;
 const bd=sellDateLabel(r.sellDate);
 const isSell=r.tradeType==='卖包';
 const finTxt=isNaN(fin)?'—':fmtSigned(fin);
-html+=`<div class="rec-card" data-idx="${realIdx}">
+const todayDue=!!todayFocus&&r.sellDate===todayStr();
+html+=`<div class="rec-card${todayDue?' today-due':''}" data-idx="${realIdx}"${todayDue?' data-today-due="1"':''}>
 <div class="rec-row">
 <span class="rec-badge ${isSell?'s':'b'}">${isSell?'卖':'收'}</span>
 <span class="rec-name" title="${name}">${shortName}</span>
@@ -1355,14 +1392,41 @@ html+=`<div class="rec-card" data-idx="${realIdx}">
 </div>`;});
 html+='</div>';
 body.innerHTML=html;
-body.querySelectorAll('.rec-card').forEach(card=>card.addEventListener('click',function(e){if(e.target.closest('.rec-actions'))return;this.classList.toggle('open');this.querySelector('.rec-detail').classList.toggle('open');}));
+body.querySelectorAll('.rec-card').forEach(card=>{
+  let collapseAt=0;
+  card.addEventListener('click',function(e){
+    if(e.target.closest('.rec-actions'))return;
+    if(e.target.closest('button,a,input,select,textarea,label'))return;
+    if(window.getSelection&&String(window.getSelection()).trim())return;
+    const detail=this.querySelector('.rec-detail');
+    const now=Date.now();
+    clearTimeout(this._collapseTimer);
+    if(collapseAt&&now-collapseAt<=1500){ // 1.5 秒内连续第二次点击：关闭弹层并回填首页
+      collapseAt=0;
+      const rec=historyRecords[parseInt(this.dataset.idx,10)];
+      this.classList.remove('collapse-armed','open');if(detail)detail.classList.remove('open');
+      closeModal();
+      if(rec)backfillFromRecord(rec);
+      return;
+    }
+    if(!this.classList.contains('open')){ // 点收起卡片：正常展开
+      this.classList.add('open');if(detail)detail.classList.add('open');
+      this.classList.remove('collapse-armed');collapseAt=0;
+      return;
+    }
+    // 第一次点展开中的卡片：收起并进入 1.5 秒“再点一次回填”窗口
+    this.classList.remove('open');if(detail)detail.classList.remove('open');
+    this.classList.add('collapse-armed');collapseAt=now;
+    this._collapseTimer=setTimeout(()=>{collapseAt=0;if(this.isConnected)this.classList.remove('collapse-armed');},1500);
+  });
+});
 body.querySelectorAll('.update-btn').forEach(b=>b.addEventListener('click',function(){updateRecord(parseInt(this.dataset.index));}));
 body.querySelectorAll('.continue-btn').forEach(b=>b.addEventListener('click',function(){continueRecord(parseInt(this.dataset.index));}));
 body.querySelectorAll('.edit-btn').forEach(b=>b.addEventListener('click',function(){editRecord(parseInt(this.dataset.index));}));
 body.querySelectorAll('.copy-btn').forEach(b=>b.addEventListener('click',function(){copyRecord(historyRecords[parseInt(this.dataset.index)]);}));
 body.querySelectorAll('.del-btn').forEach(b=>b.addEventListener('click',function(){deleteRecord(parseInt(this.dataset.index));}));}
 function openModal(){syncFilterUI();renderHistory();$('historyModal').classList.add('active');document.body.style.overflow='hidden';updateSortUI();silentRefreshRecent();}
-function closeModal(){$('historyModal').classList.remove('active');document.body.style.overflow='';}
+function closeModal(){restorePreTodayFocus();$('historyModal').classList.remove('active');document.body.style.overflow='';}
 function updateSortUI(){const b=$('sortToggle');if(!b)return;const desc=currentSort==='sellDesc';b.innerHTML='<span class="hide-sm">卖出日期 '+(desc?'倒序 ▼':'正序 ▲')+'</span><span class="only-sm">'+(desc?'↓':'↑')+'</span>';b.title='卖出日期'+(desc?'倒序（点击切换正序）':'正序（点击切换倒序）');b.classList.toggle('active',desc);}
 function setupSortControls(){$('sortToggle').addEventListener('click',function(){currentSort=currentSort==='sellDesc'?'sellAsc':'sellDesc';updateSortUI();renderHistory();});}
 function updateTradeTagUI(){document.querySelectorAll('#historyModal .trade-tag[data-trade]').forEach(t=>{t.classList.toggle('active',t.dataset.trade===currentFilter.tradeType);});}
@@ -1764,6 +1828,318 @@ $('closeUpdate').addEventListener('click',closeUpdateModal);
 $('updateCloseBtn').addEventListener('click',closeUpdateModal);
 document.getElementById('updateModal').addEventListener('click',function(e){if(e.target===this)closeUpdateModal();});
 window.addEventListener('DOMContentLoaded',showUpdateIfFirst);
+
+// ========== 今日应结算：点击横幅定位 + 高亮 ==========
+function updateTodayFocusBar(shown){
+  const bar=$('todayFocusBar'),txt=$('todayFocusText');
+  if(!bar||!txt)return;
+  if(!todayFocus){bar.classList.remove('show');return;}
+  const n=(shown!=null)?shown:filterRecords(historyRecords).filter(r=>r.sellDate===todayStr()).length;
+  txt.textContent=`📌 今日应结算 ${n} 单 · 卖出日 ${todayStr()}`;
+  bar.classList.add('show');
+}
+function restorePreTodayFocus(){
+  if(!todayFocus)return;
+  currentFilter={...todayFocus.filter};currentSort=todayFocus.sort;todayFocus=null;
+  syncFilterUI();updateSortUI();updateTodayFocusBar();
+}
+function leaveTodayFocusKeepFilter(){
+  if(!todayFocus)return;
+  todayFocus=null;updateTodayFocusBar();
+}
+function exitTodayFocusToAll(){
+  restorePreTodayFocus();
+  renderHistory();
+  const body=$('modalBody');if(body)body.scrollTop=0;
+}
+function openTodayDue(){
+  if(!todayFocus){
+    todayFocus={filter:{...currentFilter},sort:currentSort};
+    currentFilter={field:'sellDate',type:'date',date:todayStr(),year:'',month:'',tradeType:'all'};
+    currentSort='sellDesc';
+  }
+  openModal();
+  updateTodayFocusBar();
+  requestAnimationFrame(()=>{
+    const body=$('modalBody');if(!body||!todayFocus)return;
+    const first=body.querySelector('.rec-card.today-due');if(!first)return;
+    const top=first.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop-4;
+    body.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+  });
+}
+function activateAlertBar(){
+  if(!alertBar.classList.contains('has-alert'))return;
+  openTodayDue();
+}
+alertBar.addEventListener('click',activateAlertBar);
+alertBar.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();activateAlertBar();}});
+$('todayFocusExit').addEventListener('click',exitTodayFocusToAll);
+// 聚焦视图里继续点其它筛选/排序/更新：退出高亮但保留今日过滤，按普通列表继续操作
+$('historyModal').addEventListener('click',function(e){
+  if(!todayFocus)return;
+  if(e.target.closest('#dateMenu button,.hist-bar .qf-btn,.hist-bar .trade-tag,#advPanel .filter-btn'))leaveTodayFocusKeepFilter();
+},true);
+
+// ========== 输入历史（本机 localStorage）与自动补全 ==========
+const AC_MAX=8;
+let inputHistory={bonus:[],target:[],code:[],blocked:{bonus:[],target:[],code:[]}};
+function acEmptyHistory(){return {bonus:[],target:[],code:[],blocked:{bonus:[],target:[],code:[]}};}
+function acValidName(n){n=String(n==null?'':n).trim();if(!n||n==='—'||n==='未知基金'||n.indexOf('查询')>=0||n.indexOf('失败')>=0)return '';return n;}
+function loadInputHistory(){
+  try{
+    const raw=localStorage.getItem(SK.inputHistory);
+    const o=raw?JSON.parse(raw):{};
+    const out=acEmptyHistory();
+    ['bonus','target'].forEach(function(k){
+      const arr=Array.isArray(o&&o[k])?o[k]:[];
+      for(let i=0;i<arr.length&&out[k].length<AC_MAX;i++){
+        const s=String(arr[i]==null?'':arr[i]).trim();
+        if(s&&out[k].indexOf(s)<0)out[k].push(s);
+      }
+      const bl=Array.isArray(o&&o.blocked&&o.blocked[k])?o.blocked[k]:[];
+      for(let i=0;i<bl.length&&out.blocked[k].length<40;i++){
+        const s=String(bl[i]==null?'':bl[i]).trim();
+        if(s&&out.blocked[k].indexOf(s)<0)out.blocked[k].push(s);
+      }
+    });
+    const codes=Array.isArray(o&&o.code)?o.code:[];
+    for(let i=0;i<codes.length&&out.code.length<AC_MAX;i++){
+      const x=codes[i];let c='',n='';
+      if(typeof x==='string')c=x;else if(x){c=String(x.code||x.c||'');n=String(x.name||x.n||'');}
+      c=c.trim();
+      if(/^\d{6}$/.test(c)&&!out.code.some(function(y){return y.code===c;}))out.code.push({code:c,name:acValidName(n)});
+    }
+    const bcode=Array.isArray(o&&o.blocked&&o.blocked.code)?o.blocked.code:[];
+    for(let i=0;i<bcode.length;i++){const s=String(bcode[i]==null?'':bcode[i]).trim();if(/^\d{6}$/.test(s)&&out.blocked.code.indexOf(s)<0)out.blocked.code.push(s);}
+    inputHistory=out;
+  }catch(e){inputHistory=acEmptyHistory();}
+}
+function saveInputHistory(){try{localStorage.setItem(SK.inputHistory,JSON.stringify(inputHistory));}catch(e){}}
+function acBlocked(kind,val){return (inputHistory.blocked[kind]||[]).indexOf(val)>=0;}
+function acBlock(kind,val){const arr=inputHistory.blocked[kind]||(inputHistory.blocked[kind]=[]);if(arr.indexOf(val)<0)arr.unshift(val);if(arr.length>40)arr.length=40;}
+function acUnblock(kind,val){const arr=inputHistory.blocked[kind]||[];const i=arr.indexOf(val);if(i>=0)arr.splice(i,1);}
+function rememberInput(kind,val,name){
+  try{
+    if(kind==='code'){
+      const c=String(val==null?'':val).trim();if(!/^\d{6}$/.test(c))return;
+      const prev=(inputHistory.code||[]).find(function(x){return x.code===c;});
+      const nm=acValidName(name)||acValidName(prev&&prev.name);
+      acUnblock('code',c);
+      inputHistory.code=(inputHistory.code||[]).filter(function(x){return x.code!==c;});
+      inputHistory.code.unshift({code:c,name:nm});
+      inputHistory.code=inputHistory.code.slice(0,AC_MAX);
+    }else{
+      const s=String(val==null?'':val).trim();if(!s)return;
+      acUnblock(kind,s);
+      const arr=(inputHistory[kind]||[]).filter(function(x){return x!==s;});
+      arr.unshift(s);inputHistory[kind]=arr.slice(0,AC_MAX);
+    }
+    saveInputHistory();
+  }catch(e){}
+}
+function rememberFromRecord(r){
+  if(!r)return;
+  rememberInput('bonus',r.bonusRate);
+  rememberInput('target',r.tradeTarget);
+  rememberInput('code',r.fundCode,r.fundName);
+}
+function acCandidates(kind){
+  const out=[],seen=new Set();
+  const push=function(item,id){if(seen.has(id))return;seen.add(id);out.push(item);};
+  if(kind==='code'){
+    const addCode=function(c,n){
+      c=String(c==null?'':c).trim();
+      if(!/^\d{6}$/.test(c)||acBlocked('code',c))return;
+      let name=acValidName(n);
+      if(!name){const hr=historyRecords.find(function(r){return r.fundCode===c&&acValidName(r.fundName);});if(hr)name=acValidName(hr.fundName);}
+      if(!name&&typeof nameCache!=='undefined')name=acValidName(nameCache[c]);
+      push({code:c,name:name},c);
+    };
+    (inputHistory.code||[]).forEach(function(x){addCode(x.code,x.name);});
+    for(let i=historyRecords.length-1;i>=0&&out.length<40;i--){const r=historyRecords[i];if(r)addCode(r.fundCode,r.fundName);}
+  }else{
+    const addVal=function(v){
+      v=String(v==null?'':v).trim();
+      if(!v||acBlocked(kind,v))return;
+      push(v,v);
+    };
+    (inputHistory[kind]||[]).forEach(addVal);
+    for(let i=historyRecords.length-1;i>=0&&out.length<40;i--){const r=historyRecords[i];if(r)addVal(kind==='bonus'?r.bonusRate:r.tradeTarget);}
+  }
+  return out;
+}
+function acFilter(kind,q,list){
+  q=String(q==null?'':q).trim().toLowerCase();
+  if(!q)return list.slice(0,AC_MAX);
+  const pre=[],mid=[];
+  list.forEach(function(c){
+    const texts=kind==='code'?[c.code,c.name]:[c];
+    const low=texts.map(function(t){return String(t||'').toLowerCase();});
+    if(low.some(function(t){return t.indexOf(q)===0;}))pre.push(c);
+    else if(low.some(function(t){return t.indexOf(q)>=0;}))mid.push(c);
+  });
+  return pre.concat(mid).slice(0,AC_MAX);
+}
+function acClose(cfg){if(!cfg)return;cfg.menu.hidden=true;cfg.host.classList.remove('ac-open');if(cfg.row&&!cfg.row.querySelector('.ac-host.ac-open'))cfg.row.classList.remove('ac-row-open');cfg.items=[];cfg.active=-1;cfg.input.setAttribute('aria-expanded','false');}
+function acRenderMenu(cfg){
+  if(cfg.selecting)return;
+  const list=acFilter(cfg.kind,cfg.input.value,acCandidates(cfg.kind));
+  cfg.items=list;cfg.active=-1;cfg.menu.textContent='';
+  if(!list.length){acClose(cfg);return;}
+  list.forEach(function(c,idx){
+    const row=document.createElement('div');row.className='ac-row';row.setAttribute('role','presentation');
+    const btn=document.createElement('button');btn.type='button';btn.className='ac-item';btn.dataset.idx=String(idx);btn.setAttribute('role','option');
+    if(cfg.kind==='code'){
+      const cEl=document.createElement('span');cEl.className='ac-code';cEl.textContent=c.code;
+      const nEl=document.createElement('span');nEl.className='ac-name';nEl.textContent=c.name||'—';
+      btn.append(cEl,nEl);
+    }else{
+      const vEl=document.createElement('span');vEl.className='ac-val';vEl.textContent=c;
+      btn.append(vEl);
+      if(cfg.kind==='bonus'){const sub=document.createElement('span');sub.className='ac-sub';sub.textContent='千分';btn.append(sub);}
+    }
+    btn.addEventListener('click',function(e){e.preventDefault();acSelect(cfg,c);});
+    const del=document.createElement('button');del.type='button';del.className='ac-del';del.setAttribute('aria-label','删除历史值');del.title='删除这条历史值';del.textContent='×';
+    del.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();acRemove(cfg,c);});
+    row.append(btn,del);cfg.menu.append(row);
+  });
+  cfg.menu.hidden=false;cfg.host.classList.add('ac-open');if(cfg.row)cfg.row.classList.add('ac-row-open');cfg.input.setAttribute('aria-expanded','true');
+}
+function acPaintActive(cfg){
+  cfg.menu.querySelectorAll('.ac-item').forEach(function(el,i){el.classList.toggle('active',i===cfg.active);});
+  const cur=cfg.menu.querySelector('.ac-item.active');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest'});
+}
+function acSelect(cfg,c){
+  cfg.selecting=true;
+  try{
+    if(cfg.kind==='code'){
+      code.value=c.code;
+      if(c.name){nameCache[c.code]=c.name;nameDisplay.textContent=c.name;nameDisplay.className='fund-name';}
+      else{nameDisplay.textContent='—';nameDisplay.className='fund-name';}
+      rememberInput('code',c.code,c.name);
+      code.dispatchEvent(new Event('input',{bubbles:true}));
+    }else if(cfg.kind==='bonus'){
+      bonus.value=c;rememberInput('bonus',c);bonus.dispatchEvent(new Event('input',{bubbles:true}));
+    }else{
+      target.value=c;rememberInput('target',c);target.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+  }finally{cfg.selecting=false;acClose(cfg);}
+}
+function acRemove(cfg,c){
+  if(cfg.kind==='code'){
+    const c0=c.code;inputHistory.code=(inputHistory.code||[]).filter(function(x){return x.code!==c0;});acBlock('code',c0);
+  }else{
+    inputHistory[cfg.kind]=(inputHistory[cfg.kind]||[]).filter(function(x){return x!==c;});
+    acBlock(cfg.kind,c);
+  }
+  saveInputHistory();
+  acRenderMenu(cfg);
+}
+function setupAutocomplete(input,menuId,kind){
+  const menu=$(menuId);if(!menu)return null;
+  const host=input.closest('.input-group,.net-group');if(!host)return null;
+  host.classList.add('ac-host');
+  const cfg={input:input,menu:menu,kind:kind,host:host,row:host.closest('.m-row'),items:[],active:-1,selecting:false,blurTimer:null};
+  input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');input.setAttribute('autocomplete','off');
+  input.addEventListener('focus',function(){clearTimeout(cfg.blurTimer);acRenderMenu(cfg);});
+  input.addEventListener('click',function(){clearTimeout(cfg.blurTimer);if(menu.hidden)acRenderMenu(cfg);});
+  input.addEventListener('input',function(){if(cfg.selecting)return;acRenderMenu(cfg);});
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){if(!menu.hidden){e.preventDefault();acClose(cfg);}return;}
+    if(menu.hidden||!cfg.items.length)return;
+    if(e.key==='ArrowDown'){e.preventDefault();cfg.active=(cfg.active+1)%cfg.items.length;acPaintActive(cfg);}
+    else if(e.key==='ArrowUp'){e.preventDefault();cfg.active=cfg.active<=0?cfg.items.length-1:cfg.active-1;acPaintActive(cfg);}
+    else if(e.key==='Enter'){if(cfg.active>=0){e.preventDefault();acSelect(cfg,cfg.items[cfg.active]);}}
+    else if(e.key==='Tab'){acClose(cfg);}
+  });
+  input.addEventListener('change',function(){
+    if(kind==='code'){const c=code.value.trim();rememberInput('code',c,acValidName(nameCache[c]));}
+    else if(kind==='bonus'){rememberInput('bonus',bonus.value);}
+    else{rememberInput('target',target.value);}
+  });
+  input.addEventListener('blur',function(){clearTimeout(cfg.blurTimer);cfg.blurTimer=setTimeout(function(){if(document.activeElement!==input)acClose(cfg);},220);});
+  menu.addEventListener('pointerdown',function(){clearTimeout(cfg.blurTimer);});
+  document.addEventListener('pointerdown',function(e){if(!host.contains(e.target))acClose(cfg);},true);
+  return cfg;
+}
+
+// ========== 历史详情：收起后 1.5 秒内再点 → 关闭并回填首页 ==========
+let lastBackfill=null,backfillToastTimer=null,backfillFlashTimer=null;
+function snapshotHomeForm(){
+  const checked=document.querySelector('input[name="tradeType"]:checked');
+  return {
+    tradeType:checked?checked.value:'收包',amount:amount.value,bonus:bonus.value,target:target.value,code:code.value,
+    nameText:nameDisplay.textContent,nameClass:nameDisplay.className,
+    buyDate:buyDate.value,sellDate:sellDate.value,buyPrice:buyPrice.value,sellPrice:sellPrice.value,divPrice:divPrice.value,
+    buyNavKey:buyNavKey,sellNavKey:sellNavKey,buyUnit:buyUnit,buyAcc:buyAcc,sellUnit:sellUnit,sellAcc:sellAcc
+  };
+}
+function applyHomeSnapshot(s){
+  if(!s)return;
+  const tt=s.tradeType==='卖包'?'卖包':'收包';
+  const radio=document.querySelector('input[name="tradeType"][value="'+tt+'"]');
+  if(radio){radio.checked=true;saveTradePref(tt);}
+  amount.value=s.amount;bonus.value=s.bonus;target.value=s.target;code.value=s.code;
+  nameDisplay.textContent=s.nameText;nameDisplay.className=s.nameClass;
+  buyDate.value=s.buyDate;sellDate.value=s.sellDate;
+  buyPrice.value=s.buyPrice;sellPrice.value=s.sellPrice;divPrice.value=s.divPrice;
+  buyNavKey=s.buyNavKey;sellNavKey=s.sellNavKey;buyUnit=s.buyUnit;buyAcc=s.buyAcc;sellUnit=s.sellUnit;sellAcc=s.sellAcc;
+  calculate();saveLocal();
+}
+function flashBackfilledFields(){
+  const els=[amount,bonus,target,code,buyDate,sellDate,buyPrice,sellPrice,divPrice,$('tradeGroup')];
+  const groups=[];
+  els.forEach(function(el){const g=el&&el.closest?el.closest('.input-group,.net-group,.radio-group'):null;if(g&&groups.indexOf(g)<0)groups.push(g);});
+  groups.forEach(function(g){g.classList.add('backfill-flash');});
+  clearTimeout(backfillFlashTimer);
+  backfillFlashTimer=setTimeout(function(){groups.forEach(function(g){g.classList.remove('backfill-flash');});},1800);
+}
+function hideBackfillToast(){const t=$('backfillToast');if(t)t.classList.remove('show');clearTimeout(backfillToastTimer);}
+function showBackfillToast(r){
+  const t=$('backfillToast'),tx=$('backfillToastText');if(!t||!tx)return;
+  tx.textContent='已从历史记录回填，请检查';
+  t.classList.add('show');
+  clearTimeout(backfillToastTimer);
+  backfillToastTimer=setTimeout(hideBackfillToast,6000);
+}
+function backfillFromRecord(r){
+  if(!r)return;
+  lastBackfill=snapshotHomeForm();
+  const tt=r.tradeType==='卖包'?'卖包':'收包';
+  const radio=document.querySelector('input[name="tradeType"][value="'+tt+'"]');
+  if(radio){radio.checked=true;saveTradePref(tt);}
+  amount.value=r.amount||'';
+  bonus.value=r.bonusRate||'';
+  target.value=r.tradeTarget||'';
+  code.value=r.fundCode||'';
+  const nm=acValidName(r.fundName)||acValidName(r.fundCode&&nameCache[r.fundCode]);
+  if(r.fundCode&&nm)nameCache[r.fundCode]=nm;
+  nameDisplay.textContent=nm||'—';nameDisplay.className='fund-name';
+  buyDate.value=r.buyDate||'';
+  sellDate.value=r.sellDate||'';
+  buyPrice.value=r.buyPrice||'';
+  sellPrice.value=r.sellPrice||'';
+  divPrice.value=r.dividendPrice||'';
+  buyNavKey=buyKeyNow();sellNavKey=sellKeyNow();
+  buyUnit=parseFloat(buyPrice.value)||null;sellUnit=parseFloat(sellPrice.value)||null;buyAcc=null;sellAcc=null;
+  calculate();saveLocal();showAlert();
+  window.scrollTo({top:0,behavior:'smooth'});
+  flashBackfilledFields();showBackfillToast(r);
+  setStatus('✅ 已从历史记录回填，请检查参数（未自动登记）','success');
+}
+function undoBackfill(){
+  if(!lastBackfill)return;
+  const s=lastBackfill;lastBackfill=null;
+  applyHomeSnapshot(s);
+  hideBackfillToast();
+  setStatus('↩ 已撤销回填，恢复回填前参数','');
+}
+$('backfillUndo').addEventListener('click',undoBackfill);
+
+loadInputHistory();
+setupAutocomplete(bonus,'acBonus','bonus');
+setupAutocomplete(target,'acTarget','target');
+setupAutocomplete(code,'acCode','code');
 
 window.addEventListener('DOMContentLoaded',function(){
   initTradeType();
