@@ -2152,14 +2152,14 @@ function flashBackfilledFields(){
   backfillFlashTimer=setTimeout(function(){groups.forEach(function(g){g.classList.remove('backfill-flash');});},1800);
 }
 function hideBackfillToast(){const t=$('backfillToast');if(t)t.classList.remove('show');clearTimeout(backfillToastTimer);}
-function showBackfillToast(r){
+function showBackfillToast(r,source){
   const t=$('backfillToast'),tx=$('backfillToastText');if(!t||!tx)return;
-  tx.textContent='已从历史记录回填，请检查';
+  tx.textContent=source==='push'?'已从推送链接带入，请检查':'已从历史记录回填，请检查';
   t.classList.add('show');
   clearTimeout(backfillToastTimer);
   backfillToastTimer=setTimeout(hideBackfillToast,6000);
 }
-function backfillFromRecord(r){
+function backfillFromRecord(r,source){
   if(!r)return;
   lastBackfill=snapshotHomeForm();
   const tt=r.tradeType==='卖包'?'卖包':'收包';
@@ -2181,8 +2181,36 @@ function backfillFromRecord(r){
   buyUnit=parseFloat(buyPrice.value)||null;sellUnit=parseFloat(sellPrice.value)||null;buyAcc=null;sellAcc=null;
   calculate();saveLocal();showAlert();
   window.scrollTo({top:0,behavior:'smooth'});
-  flashBackfilledFields();showBackfillToast(r);
-  setStatus('✅ 已从历史记录回填，请检查参数（未自动登记）','success');
+  flashBackfilledFields();showBackfillToast(r,source);
+  setStatus(source==='push'?'✅ 已从推送链接带入参数，请检查（未自动登记）':'✅ 已从历史记录回填，请检查参数（未自动登记）','success');
+}
+// ========== 推送核算链接：URL 带参自动回填首页 ==========
+function applyCalcLinkParams(){
+  let q;
+  try{q=new URLSearchParams(window.location.search);}catch(e){return false;}
+  if(q.get('calc')!=='1')return false;
+  const rec={
+    tradeType:q.get('tt')||'收包',
+    amount:q.get('am')||'',
+    bonusRate:q.get('bo')||'',
+    tradeTarget:q.get('tg')||'',
+    fundCode:q.get('fc')||'',
+    fundName:q.get('fn')||'',
+    buyDate:q.get('bd')||'',
+    sellDate:q.get('sd')||'',
+    buyPrice:q.get('bp')||'',
+    sellPrice:q.get('sp')||'',
+    dividendPrice:q.get('dp')||''
+  };
+  backfillFromRecord(rec,'push');
+  // 回填后清掉 URL 里的 calc 参数，避免刷新再次回填；保留其它查询参数
+  try{
+    const u=new URL(window.location.href);
+    u.searchParams.delete('calc');
+    ['tt','am','bo','tg','fc','fn','bd','sd','bp','sp','dp'].forEach(function(k){u.searchParams.delete(k);});
+    history.replaceState(null,'',u.pathname+(u.search&&u.search!=='?'?u.search:'')+u.hash);
+  }catch(e){}
+  return true;
 }
 function undoBackfill(){
   if(!lastBackfill)return;
@@ -2204,12 +2232,14 @@ window.addEventListener('DOMContentLoaded',function(){
   loadLocal();
   initDefaultDates();
   loadHistory();
+  // 推送核算链接带参进入：回填该笔参数；回填后跳过自动查净值，保留推送里的净值供核对
+  const calcBackfilled=applyCalcLinkParams();
   calculate();
   initSourceUI();
   const c=code.value.trim();
-  if(c.length>=4)fetchFundName(c);
-  if(c&&buyDate.value)setTimeout(autoFetchBuy,600);
-  if(c&&sellDate.value)setTimeout(debounceSell,800);
+  if(c.length>=4&&!calcBackfilled)fetchFundName(c);
+  if(!calcBackfilled&&c&&buyDate.value)setTimeout(autoFetchBuy,600);
+  if(!calcBackfilled&&c&&sellDate.value)setTimeout(debounceSell,800);
   showAlert();
   setTimeout(checkSyncFromURL,800);
 });
