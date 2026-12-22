@@ -1883,6 +1883,8 @@ $('historyModal').addEventListener('click',function(e){
 // ========== 输入历史（本机 localStorage）与自动补全 ==========
 const AC_MAX=8;
 let inputHistory={bonus:[],target:[],code:[],blocked:{bonus:[],target:[],code:[]}};
+// 本次页面会话内最近填入过的值（仅内存，不写 localStorage）；无存储记录时作为联想兜底
+let acSessionRecent={bonus:[],target:[],code:[]};
 function acEmptyHistory(){return {bonus:[],target:[],code:[],blocked:{bonus:[],target:[],code:[]}};}
 function acValidName(n){n=String(n==null?'':n).trim();if(!n||n==='—'||n==='未知基金'||n.indexOf('查询')>=0||n.indexOf('失败')>=0)return '';return n;}
 function loadInputHistory(){
@@ -1918,7 +1920,24 @@ function saveInputHistory(){try{localStorage.setItem(SK.inputHistory,JSON.string
 function acBlocked(kind,val){return (inputHistory.blocked[kind]||[]).indexOf(val)>=0;}
 function acBlock(kind,val){const arr=inputHistory.blocked[kind]||(inputHistory.blocked[kind]=[]);if(arr.indexOf(val)<0)arr.unshift(val);if(arr.length>40)arr.length=40;}
 function acUnblock(kind,val){const arr=inputHistory.blocked[kind]||[];const i=arr.indexOf(val);if(i>=0)arr.splice(i,1);}
+function rememberSession(kind,val,name){
+  try{
+    if(kind==='code'){
+      const c=String(val==null?'':val).trim();if(!/^\d{6}$/.test(c))return;
+      const prev=(acSessionRecent.code||[]).find(function(x){return x.code===c;});
+      const nm=acValidName(name)||acValidName(prev&&prev.name);
+      acSessionRecent.code=(acSessionRecent.code||[]).filter(function(x){return x.code!==c;});
+      acSessionRecent.code.unshift({code:c,name:nm});
+      acSessionRecent.code=acSessionRecent.code.slice(0,AC_MAX);
+    }else{
+      const s=String(val==null?'':val).trim();if(!s)return;
+      const arr=(acSessionRecent[kind]||[]).filter(function(x){return x!==s;});
+      arr.unshift(s);acSessionRecent[kind]=arr.slice(0,AC_MAX);
+    }
+  }catch(e){}
+}
 function rememberInput(kind,val,name){
+  rememberSession(kind,val,name);
   try{
     if(kind==='code'){
       const c=String(val==null?'':val).trim();if(!/^\d{6}$/.test(c))return;
@@ -1957,6 +1976,7 @@ function acCandidates(kind){
     };
     (inputHistory.code||[]).forEach(function(x){addCode(x.code,x.name);});
     for(let i=historyRecords.length-1;i>=0&&out.length<40;i--){const r=historyRecords[i];if(r)addCode(r.fundCode,r.fundName);}
+    (acSessionRecent.code||[]).forEach(function(x){addCode(x.code,x.name);});
   }else{
     const addVal=function(v){
       v=String(v==null?'':v).trim();
@@ -1965,6 +1985,7 @@ function acCandidates(kind){
     };
     (inputHistory[kind]||[]).forEach(addVal);
     for(let i=historyRecords.length-1;i>=0&&out.length<40;i--){const r=historyRecords[i];if(r)addVal(kind==='bonus'?r.bonusRate:r.tradeTarget);}
+    (acSessionRecent[kind]||[]).forEach(addVal);
   }
   return out;
 }
@@ -2172,6 +2193,10 @@ function backfillFromRecord(r,source){
   const nm=acValidName(r.fundName)||acValidName(r.fundCode&&nameCache[r.fundCode]);
   if(r.fundCode&&nm)nameCache[r.fundCode]=nm;
   nameDisplay.textContent=nm||'—';nameDisplay.className='fund-name';
+  // 回填值只记入本次会话内存（不落存储），供红包/交易对象/基金代码联想兜底
+  rememberSession('bonus',r.bonusRate);
+  rememberSession('target',r.tradeTarget);
+  rememberSession('code',r.fundCode,nm);
   buyDate.value=r.buyDate||'';
   sellDate.value=r.sellDate||'';
   buyPrice.value=r.buyPrice||'';
